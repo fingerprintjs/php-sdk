@@ -241,7 +241,12 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *FingerprintApi* | [**deleteVisitorData**](docs/Api/FingerprintApi.md#deletevisitordata) | **DELETE** /visitors/{visitor_id} | Delete a visitor ID
 *FingerprintApi* | [**getEvent**](docs/Api/FingerprintApi.md#getevent) | **GET** /events/{event_id} | Get an event by event ID
+*FingerprintApi* | [**getLabelSubmission**](docs/Api/FingerprintApi.md#getlabelsubmission) | **GET** /label-submissions/{source_id} | Get a label submission
+*FingerprintApi* | [**listLabelSubmissions**](docs/Api/FingerprintApi.md#listlabelsubmissions) | **GET** /label-submissions | List label submissions
 *FingerprintApi* | [**searchEvents**](docs/Api/FingerprintApi.md#searchevents) | **GET** /events | Search events
+*FingerprintApi* | [**startFraudLabelsUpload**](docs/Api/FingerprintApi.md#startfraudlabelsupload) | **POST** /labels/upload | Start a Fraud Labels upload
+*FingerprintApi* | [**submitBulkFraudLabels**](docs/Api/FingerprintApi.md#submitbulkfraudlabels) | **POST** /labels/bulk | Submit a batch of Fraud Labels
+*FingerprintApi* | [**submitEventFraudLabels**](docs/Api/FingerprintApi.md#submiteventfraudlabels) | **POST** /labels | Submit Fraud Labels for an event
 *FingerprintApi* | [**updateEvent**](docs/Api/FingerprintApi.md#updateevent) | **PATCH** /events/{event_id} | Update an event
 
 
@@ -278,6 +283,20 @@ Class | Method | HTTP request | Description
  - [IncrementalIdentificationStatus](docs/Model/IncrementalIdentificationStatus.md)
  - [Integration](docs/Model/Integration.md)
  - [IntegrationSubintegration](docs/Model/IntegrationSubintegration.md)
+ - [LabelSubmission](docs/Model/LabelSubmission.md)
+ - [LabelSubmissionBulkEvent](docs/Model/LabelSubmissionBulkEvent.md)
+ - [LabelSubmissionBulkOutcome](docs/Model/LabelSubmissionBulkOutcome.md)
+ - [LabelSubmissionBulkRequest](docs/Model/LabelSubmissionBulkRequest.md)
+ - [LabelSubmissionBulkResult](docs/Model/LabelSubmissionBulkResult.md)
+ - [LabelSubmissionError](docs/Model/LabelSubmissionError.md)
+ - [LabelSubmissionEventOutcome](docs/Model/LabelSubmissionEventOutcome.md)
+ - [LabelSubmissionEventRequest](docs/Model/LabelSubmissionEventRequest.md)
+ - [LabelSubmissionEventResult](docs/Model/LabelSubmissionEventResult.md)
+ - [LabelSubmissionLabel](docs/Model/LabelSubmissionLabel.md)
+ - [LabelSubmissionSearch](docs/Model/LabelSubmissionSearch.md)
+ - [LabelSubmissionStatus](docs/Model/LabelSubmissionStatus.md)
+ - [LabelSubmissionUploadDestination](docs/Model/LabelSubmissionUploadDestination.md)
+ - [LabelSubmissionUploadRequest](docs/Model/LabelSubmissionUploadRequest.md)
  - [LabelsInner](docs/Model/LabelsInner.md)
  - [PluginsInner](docs/Model/PluginsInner.md)
  - [PluginsInnerMimeTypesInner](docs/Model/PluginsInnerMimeTypesInner.md)
