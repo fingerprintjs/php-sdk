@@ -121,6 +121,7 @@ class FingerprintApiTest extends ApiTestCase
             'getEventRequest' => ['/v4/events/', static fn (FingerprintApi $api, string $id) => $api->getEventRequest($id)],
             'updateEventRequest' => ['/v4/events/', static fn (FingerprintApi $api, string $id) => $api->updateEventRequest($id, new EventUpdate())],
             'deleteVisitorDataRequest' => ['/v4/visitors/', static fn (FingerprintApi $api, string $id) => $api->deleteVisitorDataRequest($id)],
+            'getLabelSubmissionRequest' => ['/v4/label-submissions/', static fn (FingerprintApi $api, string $id) => $api->getLabelSubmissionRequest($id)],
         ];
 
         $values = [
@@ -182,5 +183,7 @@ class FingerprintApiTest extends ApiTestCase
         yield 'updateEvent: dot segment' => [static fn (FingerprintApi $api) => $api->updateEvent('.', new EventUpdate()), 'PATCH /v4/events/%2E?'];
 
         yield 'deleteVisitorData: dot segment' => [static fn (FingerprintApi $api) => $api->deleteVisitorData('.'), 'DELETE /v4/visitors/%2E?'];
+
+        yield 'getLabelSubmission: dot segment' => [static fn (FingerprintApi $api) => $api->getLabelSubmission('.'), 'GET /v4/label-submissions/%2E?'];
     }
 }

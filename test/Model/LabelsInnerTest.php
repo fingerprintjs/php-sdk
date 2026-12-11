@@ -39,6 +39,48 @@ class LabelsInnerTest extends TestCase
         $this->assertSame(0.5, $model->getMlScore());
     }
 
+    public function testCategoryVersionAndThreshold(): void
+    {
+        $model = new LabelsInner([
+            'label' => 'fraud',
+            'category' => 'payment_fraud',
+            'version' => '3',
+            'threshold' => 0.6,
+        ]);
+
+        $this->assertSame('payment_fraud', $model->getCategory());
+        $this->assertSame('3', $model->getVersion());
+        $this->assertSame(0.6, $model->getThreshold());
+
+        $model->setCategory('account_takeover');
+        $model->setVersion('4');
+        $model->setThreshold(0.7);
+
+        $this->assertSame('account_takeover', $model->getCategory());
+        $this->assertSame('4', $model->getVersion());
+        $this->assertSame(0.7, $model->getThreshold());
+    }
+
+    public function testThresholdUpperBoundValidation(): void
+    {
+        $model = new LabelsInner();
+        $this->expectException(\InvalidArgumentException::class);
+        $model->setThreshold(1.1);
+    }
+
+    public function testThresholdLowerBoundValidation(): void
+    {
+        $model = new LabelsInner();
+        $this->expectException(\InvalidArgumentException::class);
+        $model->setThreshold(-0.1);
+    }
+
+    public function testListInvalidPropertiesWhenThresholdOutOfRange(): void
+    {
+        $model = new LabelsInner(['label' => 'test', 'threshold' => 1.5]);
+        $this->assertContains("invalid value for 'threshold', must be smaller than or equal to 1.", $model->listInvalidProperties());
+    }
+
     public function testMlScoreUpperBoundValidation(): void
     {
         $model = new LabelsInner();

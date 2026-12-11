@@ -3,8 +3,11 @@
 namespace Fingerprint\ServerSdk\Test\Api;
 
 use Fingerprint\ServerSdk\Api\FingerprintApi;
+use Fingerprint\ServerSdk\ApiException;
 use Fingerprint\ServerSdk\Configuration;
 use Fingerprint\ServerSdk\Model\BotResult;
+use Fingerprint\ServerSdk\Model\ErrorCode;
+use Fingerprint\ServerSdk\Model\ErrorResponse;
 use Fingerprint\ServerSdk\Model\Event;
 use Fingerprint\ServerSdk\Model\EventSource;
 use Fingerprint\ServerSdk\Model\Identification;
@@ -37,6 +40,29 @@ abstract class ApiTestCase extends TestCase
         $client = new Client(['handler' => HandlerStack::create($this->mockHandler)]);
         $this->configuration = new Configuration('test-api-key');
         $this->api = new FingerprintApi($this->configuration, $client);
+    }
+
+    /**
+     * Runs the call and asserts it throws an ApiException with the given status
+     * and an ErrorResponse holding the given error code and message.
+     */
+    protected function assertErrorResponse(\Closure $call, int $status, ErrorCode $code, string $message): void
+    {
+        try {
+            $call();
+        } catch (ApiException $e) {
+            $this->assertSame($status, $e->getCode());
+            $this->assertInstanceOf(ErrorResponse::class, $e->getErrorDetails());
+
+            /** @var ErrorResponse $errorDetails */
+            $errorDetails = $e->getErrorDetails();
+            $this->assertSame($code, $errorDetails->getError()->getCode());
+            $this->assertSame($message, $errorDetails->getError()->getMessage());
+
+            return;
+        }
+
+        $this->fail('Expected ApiException was not thrown');
     }
 
     protected function parseQueryString(string $query): array
@@ -183,6 +209,9 @@ abstract class ApiTestCase extends TestCase
             $this->assertEquals($actualLabels[$i]->label, $labels[$i]->getLabel());
             $this->assertEquals($actualLabels[$i]->prediction, $labels[$i]->getPrediction());
             $this->assertEquals($actualLabels[$i]->ml_score, $labels[$i]->getMlScore());
+            $this->assertEquals($actualLabels[$i]->category, $labels[$i]->getCategory());
+            $this->assertEquals($actualLabels[$i]->version, $labels[$i]->getVersion());
+            $this->assertEquals($actualLabels[$i]->threshold, $labels[$i]->getThreshold());
         }
     }
 }
