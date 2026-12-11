@@ -405,6 +405,7 @@ use {{invokerPackage}}\ObjectSerializer;
 
         {{#bodyParams}}
         $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization(${{paramName}}));
+        $headers['Content-Type'] = 'application/json';
         {{/bodyParams}}
 
         if ($this->config->getUserAgent()) {

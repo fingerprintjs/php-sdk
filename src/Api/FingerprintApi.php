@@ -1675,6 +1675,7 @@ class FingerprintApi
         );
 
         $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($event_update));
+        $headers['Content-Type'] = 'application/json';
 
         if ($this->config->getUserAgent()) {
             $headers['User-Agent'] = $this->config->getUserAgent();
