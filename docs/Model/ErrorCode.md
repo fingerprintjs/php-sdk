@@ -17,13 +17,15 @@ Error code:
   not ready for updates yet. Try again.
   This error happens in rare cases when update API is called immediately
   after receiving the event ID on the client. In case you need to send
-  information right away, we recommend using the JS agent API instead.
+  information right away, we recommend using the JavaScript agent API instead.
 * `failed` - Internal server error.
 * `event_not_found` - The specified event ID was not found. It never existed, expired, or it has been deleted.
 * `missing_module` - The request is invalid because it is missing a required module.
 * `payload_too_large` - The request payload is too large and cannot be processed.
 * `service_unavailable` - The service was unable to process the request.
 * `ruleset_not_found` - The specified ruleset was not found. It never existed or it has been deleted.
+* `label_submission_not_found` - The specified label submission was not found. It never existed, or it is
+  older than the 30 days submissions are retained for.
 
 
 ## Values
@@ -48,5 +50,6 @@ MISSING_MODULE | 'missing_module' |  |
 PAYLOAD_TOO_LARGE | 'payload_too_large' |  |
 SERVICE_UNAVAILABLE | 'service_unavailable' |  |
 RULESET_NOT_FOUND | 'ruleset_not_found' |  |
+LABEL_SUBMISSION_NOT_FOUND | 'label_submission_not_found' |  |
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

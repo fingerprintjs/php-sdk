@@ -62,8 +62,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $openAPITypes = [
         'label' => 'string',
+        'category' => 'string',
         'prediction' => 'bool',
         'ml_score' => 'float',
+        'version' => 'string',
+        'threshold' => 'float',
     ];
 
     /**
@@ -77,8 +80,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $openAPIFormats = [
         'label' => null,
+        'category' => null,
         'prediction' => null,
         'ml_score' => 'double',
+        'version' => null,
+        'threshold' => 'double',
     ];
 
     /**
@@ -88,8 +94,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $openAPINullables = [
         'label' => false,
+        'category' => false,
         'prediction' => false,
         'ml_score' => false,
+        'version' => false,
+        'threshold' => false,
     ];
 
     /**
@@ -107,8 +116,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $attributeMap = [
         'label' => 'label',
+        'category' => 'category',
         'prediction' => 'prediction',
         'ml_score' => 'ml_score',
+        'version' => 'version',
+        'threshold' => 'threshold',
     ];
 
     /**
@@ -118,8 +130,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $setters = [
         'label' => 'setLabel',
+        'category' => 'setCategory',
         'prediction' => 'setPrediction',
         'ml_score' => 'setMlScore',
+        'version' => 'setVersion',
+        'threshold' => 'setThreshold',
     ];
 
     /**
@@ -129,8 +144,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
      */
     protected static array $getters = [
         'label' => 'getLabel',
+        'category' => 'getCategory',
         'prediction' => 'getPrediction',
         'ml_score' => 'getMlScore',
+        'version' => 'getVersion',
+        'threshold' => 'getThreshold',
     ];
 
     /**
@@ -149,8 +167,11 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
     public function __construct(?array $data = null)
     {
         $this->setIfExists('label', $data ?? [], null);
+        $this->setIfExists('category', $data ?? [], null);
         $this->setIfExists('prediction', $data ?? [], null);
         $this->setIfExists('ml_score', $data ?? [], null);
+        $this->setIfExists('version', $data ?? [], null);
+        $this->setIfExists('threshold', $data ?? [], null);
     }
 
     /**
@@ -257,6 +278,14 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
             $invalidProperties[] = "invalid value for 'ml_score', must be bigger than or equal to 0.";
         }
 
+        if (!is_null($this->container['threshold']) && ($this->container['threshold'] > 1)) {
+            $invalidProperties[] = "invalid value for 'threshold', must be smaller than or equal to 1.";
+        }
+
+        if (!is_null($this->container['threshold']) && ($this->container['threshold'] < 0)) {
+            $invalidProperties[] = "invalid value for 'threshold', must be bigger than or equal to 0.";
+        }
+
         return $invalidProperties;
     }
 
@@ -289,6 +318,28 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
     public function setLabel(string $label): self
     {
         $this->container['label'] = $label;
+
+        return $this;
+    }
+
+    /**
+     * Gets category.
+     *
+     */
+    public function getCategory(): ?string
+    {
+        return $this->container['category'];
+    }
+
+    /**
+     * Sets category.
+     *
+     * @param string $category the fraud category of the label, chosen when the label was created, for example `payment_fraud` or `account_takeover`
+     *
+     */
+    public function setCategory(string $category): self
+    {
+        $this->container['category'] = $category;
 
         return $this;
     }
@@ -340,6 +391,57 @@ class LabelsInner implements ModelInterface, \ArrayAccess, \JsonSerializable
         }
 
         $this->container['ml_score'] = $ml_score;
+
+        return $this;
+    }
+
+    /**
+     * Gets version.
+     *
+     */
+    public function getVersion(): ?string
+    {
+        return $this->container['version'];
+    }
+
+    /**
+     * Sets version.
+     *
+     * @param string $version The version of the model that produced this prediction. Each label has a separate model for each platform (web, iOS and Android) with its own version, so compare versions only for the same label and platform.
+     *
+     */
+    public function setVersion(string $version): self
+    {
+        $this->container['version'] = $version;
+
+        return $this;
+    }
+
+    /**
+     * Gets threshold.
+     *
+     */
+    public function getThreshold(): ?float
+    {
+        return $this->container['threshold'];
+    }
+
+    /**
+     * Sets threshold.
+     *
+     * @param float $threshold The threshold this prediction used. `prediction` is `true` when `ml_score` is greater than or equal to `threshold`. You can change the threshold for each label in the Dashboard.
+     *
+     */
+    public function setThreshold(float $threshold): self
+    {
+        if ($threshold > 1) {
+            throw new \InvalidArgumentException('invalid value for $threshold when calling LabelsInner., must be smaller than or equal to 1.');
+        }
+        if ($threshold < 0) {
+            throw new \InvalidArgumentException('invalid value for $threshold when calling LabelsInner., must be bigger than or equal to 0.');
+        }
+
+        $this->container['threshold'] = $threshold;
 
         return $this;
     }

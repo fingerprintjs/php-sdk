@@ -1,0 +1,31 @@
+{
+  "source_id": "1786370416667.4gsLK5",
+  "source_type": "api_csv",
+  "source_context": "fraud-labels-2026-08-31.csv",
+  "submitted_at": "2026-08-31T09:12:44+00:00",
+  "status": "completed",
+  "total_applied": 2,
+  "total_unchanged": 1,
+  "total_rejected": 1,
+  "total_unprocessable": 2,
+  "errors": {
+    "1786370416000.Zx9Qw2": [
+      {
+        "code": "unknown_event_id",
+        "message": "event id does not exist"
+      }
+    ],
+    "1786370412345.Pk3Ld8": [
+      {
+        "code": "event_too_old",
+        "message": "row 3: event is older than 180 days"
+      }
+    ]
+  },
+  "submission_errors": [
+    {
+      "code": "unreadable_row",
+      "message": "row 5: bare \" in non-quoted field"
+    }
+  ]
+}

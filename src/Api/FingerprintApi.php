@@ -37,6 +37,15 @@ use Fingerprint\ServerSdk\Model\BotInfoIdentity;
 use Fingerprint\ServerSdk\Model\Event;
 use Fingerprint\ServerSdk\Model\EventSearch;
 use Fingerprint\ServerSdk\Model\EventUpdate;
+use Fingerprint\ServerSdk\Model\LabelSubmission;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventResult;
+use Fingerprint\ServerSdk\Model\LabelSubmissionSearch;
+use Fingerprint\ServerSdk\Model\LabelSubmissionStatus;
+use Fingerprint\ServerSdk\Model\LabelSubmissionUploadDestination;
+use Fingerprint\ServerSdk\Model\LabelSubmissionUploadRequest;
 use Fingerprint\ServerSdk\Model\SearchEventsBot;
 use Fingerprint\ServerSdk\Model\SearchEventsBotInfo;
 use Fingerprint\ServerSdk\Model\SearchEventsIncrementalIdentificationStatus;
@@ -511,6 +520,466 @@ class FingerprintApi
             ObjectSerializer::toPathValue($event_id),
             $resourcePath
         );
+
+        if ($this->config->getUserAgent()) {
+            $headers['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $headerParams,
+            $headers
+        );
+
+        $query = ObjectSerializer::buildQuery($queryParams);
+
+        return new Request(
+            'GET',
+            $this->config->getHost().$resourcePath.($query ? "?$query" : ''),
+            $headers,
+        );
+    }
+
+    /**
+     * Operation getLabelSubmission.
+     *
+     * Get a label submission
+     *
+     * @param string $source_id The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function getLabelSubmission(string $source_id): LabelSubmission
+    {
+        list($response) = $this->getLabelSubmissionWithHttpInfo($source_id);
+
+        return $response;
+    }
+
+    /**
+     * Operation getLabelSubmissionWithHttpInfo.
+     *
+     * Get a label submission
+     *
+     * @param string $source_id The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return array{ LabelSubmission|null, ResponseInterface }
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function getLabelSubmissionWithHttpInfo(string $source_id): array
+    {
+        $request = $this->getLabelSubmissionRequest($source_id);
+
+        try {
+            $options = $this->createHttpClientOption();
+
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse(),
+                    $e
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    $e
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        $request->getUri()
+                    ),
+                    $statusCode,
+                    $response
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Fingerprint\ServerSdk\Model\LabelSubmission',
+                $request,
+                $response
+            );
+        } catch (ApiException $e) {
+            $this->handleGetLabelSubmissionError($e);
+        }
+    }
+
+    /**
+     * Operation getLabelSubmissionAsync.
+     *
+     * Get a label submission
+     *
+     * @param string $source_id The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to the deserialized response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function getLabelSubmissionAsync(string $source_id): PromiseInterface
+    {
+        return $this->getLabelSubmissionAsyncWithHttpInfo($source_id)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getLabelSubmissionAsyncWithHttpInfo.
+     *
+     * Get a label submission
+     *
+     * @param string $source_id The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to an array of deserialized data and the HTTP response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function getLabelSubmissionAsyncWithHttpInfo(string $source_id): PromiseInterface
+    {
+        $request = $this->getLabelSubmissionRequest($source_id);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) {
+                    $content = (string) $response->getBody();
+                    $response->getBody()->rewind();
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\Fingerprint\ServerSdk\Model\LabelSubmission'),
+                        $response,
+                    ];
+                },
+                function ($e) {
+                    if ($e instanceof RequestException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            $e->getResponse(),
+                            $e
+                        );
+                    } elseif ($e instanceof ConnectException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    } elseif (!$e instanceof ApiException) {
+                        $e = new ApiException(
+                            $e->getMessage(),
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    }
+                    $this->handleGetLabelSubmissionError($e);
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getLabelSubmission'.
+     *
+     * @param string $source_id The submission's ID, the `source_id` returned when it was submitted through `POST /labels/bulk` or `POST /labels/upload`, or listed by `GET /label-submissions`. (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return Request the prepared HTTP request
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function getLabelSubmissionRequest(string $source_id): Request
+    {
+        $resourcePath = '/label-submissions/{source_id}';
+        $headers = [
+            'Authorization' => 'Bearer '.$this->config->getApiKey(),
+        ];
+        $queryParams = ['ii' => $this->integration_info];
+        $headerParams = [];
+
+        // path params
+        $resourcePath = str_replace(
+            '{source_id}',
+            ObjectSerializer::toPathValue($source_id),
+            $resourcePath
+        );
+
+        if ($this->config->getUserAgent()) {
+            $headers['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $headerParams,
+            $headers
+        );
+
+        $query = ObjectSerializer::buildQuery($queryParams);
+
+        return new Request(
+            'GET',
+            $this->config->getHost().$resourcePath.($query ? "?$query" : ''),
+            $headers,
+        );
+    }
+
+    /**
+     * Operation listLabelSubmissions.
+     *
+     * List label submissions
+     *
+     * @param LabelSubmissionStatus[]|null $status         Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. (optional)
+     * @param int                          $limit          The maximum number of results returned. Defaults to 10, and must be no more than 100. (optional)
+     * @param string|null                  $pagination_key The opaque pagination key from a previous response, to get the next page of results. (optional)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function listLabelSubmissions(?array $status = null, ?int $limit = null, ?string $pagination_key = null): LabelSubmissionSearch
+    {
+        list($response) = $this->listLabelSubmissionsWithHttpInfo($status, $limit, $pagination_key);
+
+        return $response;
+    }
+
+    /**
+     * Operation listLabelSubmissionsWithHttpInfo.
+     *
+     * List label submissions
+     *
+     * @param LabelSubmissionStatus[]|null $status         Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. (optional)
+     * @param int                          $limit          The maximum number of results returned. Defaults to 10, and must be no more than 100. (optional)
+     * @param string|null                  $pagination_key The opaque pagination key from a previous response, to get the next page of results. (optional)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return array{ LabelSubmissionSearch|null, ResponseInterface }
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function listLabelSubmissionsWithHttpInfo(?array $status = null, ?int $limit = null, ?string $pagination_key = null): array
+    {
+        $request = $this->listLabelSubmissionsRequest($status, $limit, $pagination_key);
+
+        try {
+            $options = $this->createHttpClientOption();
+
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse(),
+                    $e
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    $e
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        $request->getUri()
+                    ),
+                    $statusCode,
+                    $response
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Fingerprint\ServerSdk\Model\LabelSubmissionSearch',
+                $request,
+                $response
+            );
+        } catch (ApiException $e) {
+            $this->handleListLabelSubmissionsError($e);
+        }
+    }
+
+    /**
+     * Operation listLabelSubmissionsAsync.
+     *
+     * List label submissions
+     *
+     * @param LabelSubmissionStatus[]|null $status         Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. (optional)
+     * @param int                          $limit          The maximum number of results returned. Defaults to 10, and must be no more than 100. (optional)
+     * @param string|null                  $pagination_key The opaque pagination key from a previous response, to get the next page of results. (optional)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to the deserialized response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function listLabelSubmissionsAsync(?array $status = null, ?int $limit = null, ?string $pagination_key = null): PromiseInterface
+    {
+        return $this->listLabelSubmissionsAsyncWithHttpInfo($status, $limit, $pagination_key)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listLabelSubmissionsAsyncWithHttpInfo.
+     *
+     * List label submissions
+     *
+     * @param LabelSubmissionStatus[]|null $status         Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. (optional)
+     * @param int                          $limit          The maximum number of results returned. Defaults to 10, and must be no more than 100. (optional)
+     * @param string|null                  $pagination_key The opaque pagination key from a previous response, to get the next page of results. (optional)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to an array of deserialized data and the HTTP response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function listLabelSubmissionsAsyncWithHttpInfo(?array $status = null, ?int $limit = null, ?string $pagination_key = null): PromiseInterface
+    {
+        $request = $this->listLabelSubmissionsRequest($status, $limit, $pagination_key);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) {
+                    $content = (string) $response->getBody();
+                    $response->getBody()->rewind();
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\Fingerprint\ServerSdk\Model\LabelSubmissionSearch'),
+                        $response,
+                    ];
+                },
+                function ($e) {
+                    if ($e instanceof RequestException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            $e->getResponse(),
+                            $e
+                        );
+                    } elseif ($e instanceof ConnectException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    } elseif (!$e instanceof ApiException) {
+                        $e = new ApiException(
+                            $e->getMessage(),
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    }
+                    $this->handleListLabelSubmissionsError($e);
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listLabelSubmissions'.
+     *
+     * @param LabelSubmissionStatus[]|null $status         Only include submissions with one of these statuses. Omit to include every status.  Multiple statuses can be provided using the repeated keys syntax. For example, `status=queued&status=running` will match submissions that are `queued` or `running`, and `status=completed&status=failed` the ones that have finished. Other notations like comma-separated or bracket notation are not supported. (optional)
+     * @param int                          $limit          The maximum number of results returned. Defaults to 10, and must be no more than 100. (optional)
+     * @param string|null                  $pagination_key The opaque pagination key from a previous response, to get the next page of results. (optional)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return Request the prepared HTTP request
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function listLabelSubmissionsRequest(?array $status = null, ?int $limit = null, ?string $pagination_key = null): Request
+    {
+        if (null !== $limit && $limit > 100) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling FingerprintApi.listLabelSubmissions, must be smaller than or equal to 100.');
+        }
+        if (null !== $limit && $limit < 1) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling FingerprintApi.listLabelSubmissions, must be bigger than or equal to 1.');
+        }
+
+        $resourcePath = '/label-submissions';
+        $headers = [
+            'Authorization' => 'Bearer '.$this->config->getApiKey(),
+        ];
+        $queryParams = ['ii' => $this->integration_info];
+        $headerParams = [];
+
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $status,
+            'status',
+            'array',
+            'form',
+            true,
+            false
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $limit,
+            'limit',
+            'integer',
+            'form',
+            true,
+            false
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $pagination_key,
+            'pagination_key',
+            'string',
+            'form',
+            true,
+            false
+        ) ?? []);
 
         if ($this->config->getUserAgent()) {
             $headers['User-Agent'] = $this->config->getUserAgent();
@@ -1489,6 +1958,627 @@ class FingerprintApi
     }
 
     /**
+     * Operation startFraudLabelsUpload.
+     *
+     * Start a Fraud Labels upload
+     *
+     * @param LabelSubmissionUploadRequest $label_submission_upload_request label_submission_upload_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function startFraudLabelsUpload(LabelSubmissionUploadRequest $label_submission_upload_request): LabelSubmissionUploadDestination
+    {
+        list($response) = $this->startFraudLabelsUploadWithHttpInfo($label_submission_upload_request);
+
+        return $response;
+    }
+
+    /**
+     * Operation startFraudLabelsUploadWithHttpInfo.
+     *
+     * Start a Fraud Labels upload
+     *
+     * @param LabelSubmissionUploadRequest $label_submission_upload_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return array{ LabelSubmissionUploadDestination|null, ResponseInterface }
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function startFraudLabelsUploadWithHttpInfo(LabelSubmissionUploadRequest $label_submission_upload_request): array
+    {
+        $request = $this->startFraudLabelsUploadRequest($label_submission_upload_request);
+
+        try {
+            $options = $this->createHttpClientOption();
+
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse(),
+                    $e
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    $e
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        $request->getUri()
+                    ),
+                    $statusCode,
+                    $response
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Fingerprint\ServerSdk\Model\LabelSubmissionUploadDestination',
+                $request,
+                $response
+            );
+        } catch (ApiException $e) {
+            $this->handleStartFraudLabelsUploadError($e);
+        }
+    }
+
+    /**
+     * Operation startFraudLabelsUploadAsync.
+     *
+     * Start a Fraud Labels upload
+     *
+     * @param LabelSubmissionUploadRequest $label_submission_upload_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to the deserialized response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function startFraudLabelsUploadAsync(LabelSubmissionUploadRequest $label_submission_upload_request): PromiseInterface
+    {
+        return $this->startFraudLabelsUploadAsyncWithHttpInfo($label_submission_upload_request)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation startFraudLabelsUploadAsyncWithHttpInfo.
+     *
+     * Start a Fraud Labels upload
+     *
+     * @param LabelSubmissionUploadRequest $label_submission_upload_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to an array of deserialized data and the HTTP response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function startFraudLabelsUploadAsyncWithHttpInfo(LabelSubmissionUploadRequest $label_submission_upload_request): PromiseInterface
+    {
+        $request = $this->startFraudLabelsUploadRequest($label_submission_upload_request);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) {
+                    $content = (string) $response->getBody();
+                    $response->getBody()->rewind();
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\Fingerprint\ServerSdk\Model\LabelSubmissionUploadDestination'),
+                        $response,
+                    ];
+                },
+                function ($e) {
+                    if ($e instanceof RequestException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            $e->getResponse(),
+                            $e
+                        );
+                    } elseif ($e instanceof ConnectException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    } elseif (!$e instanceof ApiException) {
+                        $e = new ApiException(
+                            $e->getMessage(),
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    }
+                    $this->handleStartFraudLabelsUploadError($e);
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'startFraudLabelsUpload'.
+     *
+     * @param LabelSubmissionUploadRequest $label_submission_upload_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return Request the prepared HTTP request
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function startFraudLabelsUploadRequest(LabelSubmissionUploadRequest $label_submission_upload_request): Request
+    {
+        $resourcePath = '/labels/upload';
+        $headers = [
+            'Authorization' => 'Bearer '.$this->config->getApiKey(),
+        ];
+        $queryParams = ['ii' => $this->integration_info];
+        $headerParams = [];
+
+        $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_upload_request));
+
+        if ($this->config->getUserAgent()) {
+            $headers['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $headerParams,
+            $headers
+        );
+
+        $query = ObjectSerializer::buildQuery($queryParams);
+
+        return new Request(
+            'POST',
+            $this->config->getHost().$resourcePath.($query ? "?$query" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation submitBulkFraudLabels.
+     *
+     * Submit a batch of Fraud Labels
+     *
+     * @param LabelSubmissionBulkRequest $label_submission_bulk_request label_submission_bulk_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function submitBulkFraudLabels(LabelSubmissionBulkRequest $label_submission_bulk_request): LabelSubmissionBulkResult
+    {
+        list($response) = $this->submitBulkFraudLabelsWithHttpInfo($label_submission_bulk_request);
+
+        return $response;
+    }
+
+    /**
+     * Operation submitBulkFraudLabelsWithHttpInfo.
+     *
+     * Submit a batch of Fraud Labels
+     *
+     * @param LabelSubmissionBulkRequest $label_submission_bulk_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return array{ LabelSubmissionBulkResult|null, ResponseInterface }
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function submitBulkFraudLabelsWithHttpInfo(LabelSubmissionBulkRequest $label_submission_bulk_request): array
+    {
+        $request = $this->submitBulkFraudLabelsRequest($label_submission_bulk_request);
+
+        try {
+            $options = $this->createHttpClientOption();
+
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse(),
+                    $e
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    $e
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        $request->getUri()
+                    ),
+                    $statusCode,
+                    $response
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult',
+                $request,
+                $response
+            );
+        } catch (ApiException $e) {
+            $this->handleSubmitBulkFraudLabelsError($e);
+        }
+    }
+
+    /**
+     * Operation submitBulkFraudLabelsAsync.
+     *
+     * Submit a batch of Fraud Labels
+     *
+     * @param LabelSubmissionBulkRequest $label_submission_bulk_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to the deserialized response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitBulkFraudLabelsAsync(LabelSubmissionBulkRequest $label_submission_bulk_request): PromiseInterface
+    {
+        return $this->submitBulkFraudLabelsAsyncWithHttpInfo($label_submission_bulk_request)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation submitBulkFraudLabelsAsyncWithHttpInfo.
+     *
+     * Submit a batch of Fraud Labels
+     *
+     * @param LabelSubmissionBulkRequest $label_submission_bulk_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to an array of deserialized data and the HTTP response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitBulkFraudLabelsAsyncWithHttpInfo(LabelSubmissionBulkRequest $label_submission_bulk_request): PromiseInterface
+    {
+        $request = $this->submitBulkFraudLabelsRequest($label_submission_bulk_request);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) {
+                    $content = (string) $response->getBody();
+                    $response->getBody()->rewind();
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult'),
+                        $response,
+                    ];
+                },
+                function ($e) {
+                    if ($e instanceof RequestException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            $e->getResponse(),
+                            $e
+                        );
+                    } elseif ($e instanceof ConnectException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    } elseif (!$e instanceof ApiException) {
+                        $e = new ApiException(
+                            $e->getMessage(),
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    }
+                    $this->handleSubmitBulkFraudLabelsError($e);
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'submitBulkFraudLabels'.
+     *
+     * @param LabelSubmissionBulkRequest $label_submission_bulk_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return Request the prepared HTTP request
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitBulkFraudLabelsRequest(LabelSubmissionBulkRequest $label_submission_bulk_request): Request
+    {
+        $resourcePath = '/labels/bulk';
+        $headers = [
+            'Authorization' => 'Bearer '.$this->config->getApiKey(),
+        ];
+        $queryParams = ['ii' => $this->integration_info];
+        $headerParams = [];
+
+        $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_bulk_request));
+
+        if ($this->config->getUserAgent()) {
+            $headers['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $headerParams,
+            $headers
+        );
+
+        $query = ObjectSerializer::buildQuery($queryParams);
+
+        return new Request(
+            'POST',
+            $this->config->getHost().$resourcePath.($query ? "?$query" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation submitEventFraudLabels.
+     *
+     * Submit Fraud Labels for an event
+     *
+     * @param LabelSubmissionEventRequest $label_submission_event_request label_submission_event_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function submitEventFraudLabels(LabelSubmissionEventRequest $label_submission_event_request): LabelSubmissionEventResult
+    {
+        list($response) = $this->submitEventFraudLabelsWithHttpInfo($label_submission_event_request);
+
+        return $response;
+    }
+
+    /**
+     * Operation submitEventFraudLabelsWithHttpInfo.
+     *
+     * Submit Fraud Labels for an event
+     *
+     * @param LabelSubmissionEventRequest $label_submission_event_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return array{ LabelSubmissionEventResult|null, ResponseInterface }
+     *
+     * @throws ApiException                  on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @throws GuzzleException
+     * @throws \DateMalformedStringException
+     */
+    public function submitEventFraudLabelsWithHttpInfo(LabelSubmissionEventRequest $label_submission_event_request): array
+    {
+        $request = $this->submitEventFraudLabelsRequest($label_submission_event_request);
+
+        try {
+            $options = $this->createHttpClientOption();
+
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse(),
+                    $e
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    $e
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        $request->getUri()
+                    ),
+                    $statusCode,
+                    $response
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Fingerprint\ServerSdk\Model\LabelSubmissionEventResult',
+                $request,
+                $response
+            );
+        } catch (ApiException $e) {
+            $this->handleSubmitEventFraudLabelsError($e);
+        }
+    }
+
+    /**
+     * Operation submitEventFraudLabelsAsync.
+     *
+     * Submit Fraud Labels for an event
+     *
+     * @param LabelSubmissionEventRequest $label_submission_event_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to the deserialized response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitEventFraudLabelsAsync(LabelSubmissionEventRequest $label_submission_event_request): PromiseInterface
+    {
+        return $this->submitEventFraudLabelsAsyncWithHttpInfo($label_submission_event_request)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation submitEventFraudLabelsAsyncWithHttpInfo.
+     *
+     * Submit Fraud Labels for an event
+     *
+     * @param LabelSubmissionEventRequest $label_submission_event_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return PromiseInterface promise resolving to an array of deserialized data and the HTTP response
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitEventFraudLabelsAsyncWithHttpInfo(LabelSubmissionEventRequest $label_submission_event_request): PromiseInterface
+    {
+        $request = $this->submitEventFraudLabelsRequest($label_submission_event_request);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) {
+                    $content = (string) $response->getBody();
+                    $response->getBody()->rewind();
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\Fingerprint\ServerSdk\Model\LabelSubmissionEventResult'),
+                        $response,
+                    ];
+                },
+                function ($e) {
+                    if ($e instanceof RequestException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            $e->getResponse(),
+                            $e
+                        );
+                    } elseif ($e instanceof ConnectException) {
+                        $e = new ApiException(
+                            "[{$e->getCode()}] {$e->getMessage()}",
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    } elseif (!$e instanceof ApiException) {
+                        $e = new ApiException(
+                            $e->getMessage(),
+                            (int) $e->getCode(),
+                            null,
+                            $e
+                        );
+                    }
+                    $this->handleSubmitEventFraudLabelsError($e);
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'submitEventFraudLabels'.
+     *
+     * @param LabelSubmissionEventRequest $label_submission_event_request (required)
+     *
+     * @noinspection GrazieInspection
+     *
+     * @return Request the prepared HTTP request
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function submitEventFraudLabelsRequest(LabelSubmissionEventRequest $label_submission_event_request): Request
+    {
+        $resourcePath = '/labels';
+        $headers = [
+            'Authorization' => 'Bearer '.$this->config->getApiKey(),
+        ];
+        $queryParams = ['ii' => $this->integration_info];
+        $headerParams = [];
+
+        $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_event_request));
+
+        if ($this->config->getUserAgent()) {
+            $headers['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $headerParams,
+            $headers
+        );
+
+        $query = ObjectSerializer::buildQuery($queryParams);
+
+        return new Request(
+            'POST',
+            $this->config->getHost().$resourcePath.($query ? "?$query" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation updateEvent.
      *
      * Update an event
@@ -1896,6 +2986,150 @@ class FingerprintApi
     }
 
     /**
+     * Handle error responses for operation 'getLabelSubmission'.
+     *
+     * @param ApiException $e the API exception to handle
+     *
+     * @throws ApiException                  always rethrown after setting error details
+     * @throws \DateMalformedStringException
+     *
+     * @noinspection PhpDuplicateSwitchCaseBodyInspection
+     * @noinspection RedundantSuppression
+     */
+    private function handleGetLabelSubmissionError(ApiException $e): never
+    {
+        $response = $e->getResponseObject();
+
+        if (null !== $response) {
+            $errorCode = $e->getCode();
+
+            $content = (string) $response->getBody();
+            $response->getBody()->rewind();
+
+            switch ($errorCode) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmission'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+            }
+        }
+
+        throw $e;
+    }
+
+    /**
+     * Handle error responses for operation 'listLabelSubmissions'.
+     *
+     * @param ApiException $e the API exception to handle
+     *
+     * @throws ApiException                  always rethrown after setting error details
+     * @throws \DateMalformedStringException
+     *
+     * @noinspection PhpDuplicateSwitchCaseBodyInspection
+     * @noinspection RedundantSuppression
+     */
+    private function handleListLabelSubmissionsError(ApiException $e): never
+    {
+        $response = $e->getResponseObject();
+
+        if (null !== $response) {
+            $errorCode = $e->getCode();
+
+            $content = (string) $response->getBody();
+            $response->getBody()->rewind();
+
+            switch ($errorCode) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionSearch'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+            }
+        }
+
+        throw $e;
+    }
+
+    /**
      * Handle error responses for operation 'searchEvents'.
      *
      * @param ApiException $e the API exception to handle
@@ -1981,6 +3215,276 @@ class FingerprintApi
                     throw $e;
 
                 case 504:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+            }
+        }
+
+        throw $e;
+    }
+
+    /**
+     * Handle error responses for operation 'startFraudLabelsUpload'.
+     *
+     * @param ApiException $e the API exception to handle
+     *
+     * @throws ApiException                  always rethrown after setting error details
+     * @throws \DateMalformedStringException
+     *
+     * @noinspection PhpDuplicateSwitchCaseBodyInspection
+     * @noinspection RedundantSuppression
+     */
+    private function handleStartFraudLabelsUploadError(ApiException $e): never
+    {
+        $response = $e->getResponseObject();
+
+        if (null !== $response) {
+            $errorCode = $e->getCode();
+
+            $content = (string) $response->getBody();
+            $response->getBody()->rewind();
+
+            switch ($errorCode) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionUploadDestination'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 413:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+            }
+        }
+
+        throw $e;
+    }
+
+    /**
+     * Handle error responses for operation 'submitBulkFraudLabels'.
+     *
+     * @param ApiException $e the API exception to handle
+     *
+     * @throws ApiException                  always rethrown after setting error details
+     * @throws \DateMalformedStringException
+     *
+     * @noinspection PhpDuplicateSwitchCaseBodyInspection
+     * @noinspection RedundantSuppression
+     */
+    private function handleSubmitBulkFraudLabelsError(ApiException $e): never
+    {
+        $response = $e->getResponseObject();
+
+        if (null !== $response) {
+            $errorCode = $e->getCode();
+
+            $content = (string) $response->getBody();
+            $response->getBody()->rewind();
+
+            switch ($errorCode) {
+                case 202:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 413:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+            }
+        }
+
+        throw $e;
+    }
+
+    /**
+     * Handle error responses for operation 'submitEventFraudLabels'.
+     *
+     * @param ApiException $e the API exception to handle
+     *
+     * @throws ApiException                  always rethrown after setting error details
+     * @throws \DateMalformedStringException
+     *
+     * @noinspection PhpDuplicateSwitchCaseBodyInspection
+     * @noinspection RedundantSuppression
+     */
+    private function handleSubmitEventFraudLabelsError(ApiException $e): never
+    {
+        $response = $e->getResponseObject();
+
+        if (null !== $response) {
+            $errorCode = $e->getCode();
+
+            $content = (string) $response->getBody();
+            $response->getBody()->rewind();
+
+            switch ($errorCode) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionEventResult'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 413:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionEventResult'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 500:
+                    $data = ObjectSerializer::deserialize(
+                        $content,
+                        '\Fingerprint\ServerSdk\Model\ErrorResponse'
+                    );
+                    $e->setErrorDetails($data);
+
+                    throw $e;
+
+                case 503:
                     $data = ObjectSerializer::deserialize(
                         $content,
                         '\Fingerprint\ServerSdk\Model\ErrorResponse'
