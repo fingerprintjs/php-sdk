@@ -8,9 +8,18 @@ use Dotenv\Dotenv;
 use Fingerprint\ServerSdk\Api\FingerprintApi;
 use Fingerprint\ServerSdk\ApiException;
 use Fingerprint\ServerSdk\Configuration;
+use Fingerprint\ServerSdk\Model\ErrorCode;
 use Fingerprint\ServerSdk\Model\ErrorResponse;
 use Fingerprint\ServerSdk\Model\Event;
 use Fingerprint\ServerSdk\Model\EventUpdate;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkEvent;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
+use Fingerprint\ServerSdk\Model\LabelSubmissionStatus;
+use Fingerprint\ServerSdk\Model\LabelSubmissionUploadRequest;
 use Fingerprint\ServerSdk\Webhook\WebhookVerifier;
 use GuzzleHttp\Client;
 
@@ -140,6 +149,100 @@ if ($isValidWebhookSign) {
     fwrite(STDOUT, "\n\nVerified webhook signature\n");
 } else {
     fwrite(STDERR, "\n\nWebhook signature verification failed\n");
+
+    exit(1);
+}
+
+// FingerprintApi->submitEventFraudLabels usage example
+try {
+    $labelResult = $client->submitEventFraudLabels(new LabelSubmissionEventRequest([
+        'event_id' => $eventId,
+        'labels' => [new LabelSubmissionLabel(['label' => 'non_fraud', 'state' => true])],
+    ]));
+    if ($labelResult->getEventId() !== $eventId) {
+        throw new Exception('Labelled event ID is not equal to the submitted event ID');
+    }
+    if (!in_array($labelResult->getStatus(), [LabelSubmissionEventOutcome::APPLIED, LabelSubmissionEventOutcome::UNCHANGED], true)) {
+        throw new Exception('Unexpected label submission status');
+    }
+    fwrite(STDOUT, sprintf("\n\nSubmitted labels: %s\n", $labelResult->getSourceId()));
+} catch (Exception $e) {
+    fwrite(STDERR, sprintf("\n\nException when calling FingerprintApi->submitEventFraudLabels: %s\n", $e->getMessage()));
+
+    exit(1);
+}
+
+// FingerprintApi->submitBulkFraudLabels and FingerprintApi->getLabelSubmission usage example
+try {
+    $bulkResult = $client->submitBulkFraudLabels(new LabelSubmissionBulkRequest([
+        'events' => [
+            new LabelSubmissionBulkEvent([
+                'event_id' => $eventId,
+                'labels' => [new LabelSubmissionLabel(['label' => 'non_fraud', 'state' => true])],
+            ]),
+        ],
+    ]));
+    if (LabelSubmissionBulkOutcome::QUEUED !== $bulkResult->getStatus()) {
+        throw new Exception('Bulk label submission was not queued');
+    }
+
+    $submission = $client->getLabelSubmission($bulkResult->getSourceId());
+    if ($submission->getSourceId() !== $bulkResult->getSourceId() || 'server_api' !== $submission->getSourceType()) {
+        throw new Exception('Label submission does not match the bulk submission');
+    }
+    fwrite(STDOUT, sprintf("\n\nGot label submission: %s\n", $submission->getSourceId()));
+} catch (Exception $e) {
+    fwrite(STDERR, sprintf("\n\nException when calling FingerprintApi->submitBulkFraudLabels or FingerprintApi->getLabelSubmission: %s\n", $e->getMessage()));
+
+    exit(1);
+}
+
+// FingerprintApi->getLabelSubmission not found example
+try {
+    /* @noinspection SpellCheckingInspection */
+    $client->getLabelSubmission('1662542583652.pLBzes');
+    fwrite(STDERR, "\n\nFingerprintApi->getLabelSubmission did not fail for an unknown source ID\n");
+
+    exit(1);
+} catch (ApiException $e) {
+    $errorDetails = 404 === $e->getCode() ? $e->getErrorDetails() : null;
+    if (!$errorDetails instanceof ErrorResponse || ErrorCode::LABEL_SUBMISSION_NOT_FOUND !== $errorDetails->getError()->getCode()) {
+        fwrite(STDERR, sprintf("\n\nUnexpected exception when calling FingerprintApi->getLabelSubmission: %s\n", $e->getMessage()));
+
+        exit(1);
+    }
+    fwrite(STDOUT, "\n\nUnknown label submission returned 404\n");
+}
+
+// FingerprintApi->startFraudLabelsUpload usage example
+try {
+    $destination = $client->startFraudLabelsUpload(new LabelSubmissionUploadRequest(['file_name' => 'php-sdk-functional-test.csv']));
+    if (!str_starts_with($destination->getUploadUrl(), 'https://') || empty($destination->getUploadHeaders())) {
+        throw new Exception('Upload destination is incomplete');
+    }
+    fwrite(STDOUT, sprintf("\n\nGot upload destination: %s\n", $destination->getSourceId()));
+} catch (Exception $e) {
+    fwrite(STDERR, sprintf("\n\nException when calling FingerprintApi->startFraudLabelsUpload: %s\n", $e->getMessage()));
+
+    exit(1);
+}
+
+// FingerprintApi->listLabelSubmissions usage example
+try {
+    $submissions = $client->listLabelSubmissions(limit: 2)->getSubmissions();
+    if (!is_array($submissions) || count($submissions) > 2) {
+        throw new Exception('Unexpected number of label submissions');
+    }
+
+    $completedSubmissions = $client->listLabelSubmissions([LabelSubmissionStatus::COMPLETED], 5)->getSubmissions() ?? [];
+    foreach ($completedSubmissions as $completedSubmission) {
+        if (LabelSubmissionStatus::COMPLETED !== $completedSubmission->getStatus()) {
+            throw new Exception('Label submissions are not filtered by status');
+        }
+    }
+    fwrite(STDOUT, "\n\nListed label submissions\n");
+} catch (Exception $e) {
+    fwrite(STDERR, sprintf("\n\nException when calling FingerprintApi->listLabelSubmissions: %s\n", $e->getMessage()));
 
     exit(1);
 }
