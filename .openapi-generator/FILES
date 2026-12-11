@@ -167,17 +167,3 @@ src/Sealed/Sealed.php
 src/Sealed/UnsealAggregateException.php
 src/Sealed/UnsealException.php
 src/Webhook/WebhookVerifier.php
-test/Model/LabelSubmissionBulkEventTest.php
-test/Model/LabelSubmissionBulkOutcomeTest.php
-test/Model/LabelSubmissionBulkRequestTest.php
-test/Model/LabelSubmissionBulkResultTest.php
-test/Model/LabelSubmissionErrorTest.php
-test/Model/LabelSubmissionEventOutcomeTest.php
-test/Model/LabelSubmissionEventRequestTest.php
-test/Model/LabelSubmissionEventResultTest.php
-test/Model/LabelSubmissionLabelTest.php
-test/Model/LabelSubmissionSearchTest.php
-test/Model/LabelSubmissionStatusTest.php
-test/Model/LabelSubmissionTest.php
-test/Model/LabelSubmissionUploadDestinationTest.php
-test/Model/LabelSubmissionUploadRequestTest.php
