@@ -85,8 +85,13 @@ const PAGINATION_KEY = "1683900801733.Ogvu1j";
 
 // Import Fingerprint Server PHP SDK Classes and Guzzle Http Client
 use Fingerprint\ServerSdk\Api\FingerprintApi;
+use Fingerprint\ServerSdk\ApiException;
 use Fingerprint\ServerSdk\Configuration;
 use Fingerprint\ServerSdk\Model\EventUpdate;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventResult;
+use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
 use GuzzleHttp\Client;
 
 // Create a new Configuration instance with your Fingerprint Server API Key and your Fingerprint Server API Region.
@@ -135,6 +140,28 @@ try {
     echo "<pre>" . $response->getBody()->getContents() . "</pre>";
 } catch (Exception $e) {
     echo 'Exception when calling FingerprintApi->updateEventWithHttpInfo: ', $e->getMessage(), PHP_EOL;
+}
+
+// Submit Fraud Labels for an event
+try {
+    $body = new LabelSubmissionEventRequest([
+        'event_id' => FP_EVENT_ID,
+        'labels' => [
+            new LabelSubmissionLabel(['label' => 'payment_fraud', 'state' => true]),
+        ],
+    ]);
+    $result = $client->submitEventFraudLabels($body);
+    // APPLIED if the labels were stored, UNCHANGED if the event already had them
+    if ($result->getStatus() === LabelSubmissionEventOutcome::APPLIED) {
+        echo 'Labels applied', PHP_EOL;
+    }
+} catch (ApiException $e) {
+    if ($e->getCode() === 422 && $e->getErrorDetails() instanceof LabelSubmissionEventResult) {
+        foreach ($e->getErrorDetails()->getErrors() ?? [] as $error) {
+            echo $error->getCode(), ': ', $error->getMessage(), PHP_EOL;
+        }
+    }
+    echo 'Exception when calling FingerprintApi->submitEventFraudLabels: ', $e->getMessage(), PHP_EOL;
 }
 
 // Delete by visitor ID
