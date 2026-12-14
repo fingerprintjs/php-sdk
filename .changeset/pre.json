@@ -4,5 +4,10 @@
   "initialVersions": {
     "@fingerprint/php-sdk": "7.9.0"
   },
-  "changesets": []
+  "changesets": [
+    "json-content-type-header",
+    "label-submissions-async",
+    "labels-endpoint",
+    "labels-smart-signal-fields"
+  ]
 }
