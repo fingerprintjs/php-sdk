@@ -139,7 +139,7 @@ paths:
 
 
         When an event is created, it can be assigned `linked_id` and `tags`
-        submitted through the JS agent parameters. 
+        submitted through the JavaScript agent parameters.
 
         This information might not have been available on the client initially,
         so the Server API permits updating these attributes after the fact.
@@ -1165,6 +1165,479 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /labels:
+    post:
+      tags:
+        - Fingerprint
+      operationId: submitEventFraudLabels
+      summary: Submit Fraud Labels for an event
+      description: >
+        Submits labels for a single event, no more than 30 days old. The
+        submission is processed synchronously — a `200`
+
+        response means the labels were stored (`status: applied`), or that the
+        event already had them (`status:
+
+        unchanged`). A `422` with `status: rejected` means the labels were not
+        stored; see `errors`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelSubmissionEventRequest'
+      responses:
+        '200':
+          description: OK. The labels were stored, or the event already had them.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionEventResult'
+        '400':
+          description: >
+            Bad request. The request payload is not valid: a required field is
+            missing or mistyped.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden. Access to this API is denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Bad request. The request payload is too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >
+            Unprocessable. The payload is well-formed, but the event can't be
+            labelled (e.g. its `event_id` is too old or
+
+            doesn't exist, a label appears more than once, or the requested
+            labels conflict with the event's current
+
+            ones). Nothing was stored: `status` is `rejected`, and `errors`
+            describes why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionEventResult'
+        '429':
+          description: Too Many Requests. The request is throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: >
+            Service Temporarily Unavailable. Nothing was stored; the request can
+            be retried as is.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /labels/upload:
+    post:
+      tags:
+        - Fingerprint
+      operationId: startFraudLabelsUpload
+      summary: Start a Fraud Labels upload
+      description: >
+        Starts an asynchronous upload of Fraud Labels from a CSV file. The
+        response contains an S3 presigned URL and the
+
+        HTTP headers to send with it. Upload the file with a `PUT` request to
+        `upload_url`, including every header in
+
+        `upload_headers`. The URL is valid for 30 minutes and accepts exactly
+        one file.
+
+
+        After the upload, the file is processed asynchronously. Track its
+        progress and results with
+
+        `GET /label-submissions/{source_id}`, using the `source_id` from this
+        response.
+
+
+        The CSV file must be:
+
+        - UTF-8 encoded and comma-separated, up to 100 MB. A larger file is
+        deleted without being parsed, and the
+          submission fails with `file_too_large`.
+        - At most 2,000,000 data rows, not counting the header. Rows beyond the
+        limit are discarded and reported with
+          `too_many_rows`.
+        - A header row whose first column is exactly `event_id`, followed by one
+        or more label columns. Each label column
+          header is a label slug, for example `payment_fraud`. One of the label columns must be `non_fraud`, the confirmed
+          non-fraud label; a file without it fails with `invalid_header`. A label column can appear only once.
+        - One row per event. Each label cell must be `1`, `true` or `yes` to
+        apply the label, or `0`, `false` or `no` to
+          remove it, in any case. Empty cells are not allowed, and every row must set `non_fraud`.
+
+        Events can be up to 180 days old. Rows with problems are skipped and
+        counted in `total_unprocessable`; the rest of
+
+        the file is still processed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelSubmissionUploadRequest'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionUploadDestination'
+        '400':
+          description: Bad request. The request payload is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden. Access to this API is denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Bad request. The request payload is too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests. The request is throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /labels/bulk:
+    post:
+      tags:
+        - Fingerprint
+      operationId: submitBulkFraudLabels
+      summary: Submit a batch of Fraud Labels
+      description: >
+        Submits a batch of label updates. Accepts event IDs up to six months
+        old, and a maximum of 1,000 events at a
+
+        time. The submission is processed asynchronously — a `202` response
+        indicates the submitted data passed
+
+        structural and semantic validation (fields are typed correctly, required
+        fields are present, events are not too
+
+        old). A `422` with `status: rejected` means nothing in the submission
+        was queued; see `errors`.
+
+
+        Track the queued submission's progress and per-event results with `GET
+        /label-submissions/{source_id}`, using the
+
+        `source_id` from the `202` response.
+
+
+        The six-month limit is longer than the 30 days that `POST /labels`
+        accepts, because bulk submissions look events
+
+        up asynchronously in long-term storage instead of recent event storage.
+        To label events older than 30 days, use
+
+        this endpoint or a CSV upload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelSubmissionBulkRequest'
+      responses:
+        '202':
+          description: Accepted. The submission passed validation and has been queued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionBulkResult'
+        '400':
+          description: >
+            Bad request. The request payload is not valid: a required field is
+            missing or mistyped, or there are more
+
+            than 1,000 events.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden. Access to this API is denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Bad request. The request payload is too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: >
+            Unprocessable. The payload is well-formed, but some of its events
+            can't be labelled (e.g. an `event_id`
+
+            that's too old, or one that appears more than once). Nothing in the
+            submission was queued: `status` is
+
+            `rejected`, and `errors` describes every event at fault, so they can
+            all be fixed at once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionBulkResult'
+        '429':
+          description: Too Many Requests. The request is throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /label-submissions:
+    get:
+      tags:
+        - Fingerprint
+      operationId: listLabelSubmissions
+      summary: List label submissions
+      description: >
+        Retrieves a collection of async label submissions, made through `POST
+        /labels/bulk`, `POST /labels/upload` or the
+
+        Dashboard. Submissions made through `POST /labels` are processed
+        synchronously and aren't listed. Submission
+
+        details are retained for 30 days.
+
+
+        The list omits `errors`, and omits the totals for submissions that are
+        still `queued` or `running`. Get a single
+
+        submission by `source_id` for its in-progress totals and errors.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          style: form
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/LabelSubmissionStatus'
+          description: >
+            Only include submissions with one of these statuses. Omit to include
+            every status.
+
+
+            Multiple statuses can be provided using the repeated keys syntax.
+
+            For example, `status=queued&status=running` will match submissions
+            that are `queued` or `running`,
+
+            and `status=completed&status=failed` the ones that have finished.
+
+            Other notations like comma-separated or bracket notation are not
+            supported.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            examples:
+              - 10
+            example: 10
+          description: >-
+            The maximum number of results returned. Defaults to 10, and must be
+            no more than 100.
+        - name: pagination_key
+          in: query
+          required: false
+          schema:
+            type: string
+            examples:
+              - MTc4NjM3MDQxNjY2NzoxNzg2MzcwNDE2NjY3LjRnc0xLNQ
+            example: MTc4NjM3MDQxNjY2NzoxNzg2MzcwNDE2NjY3LjRnc0xLNQ
+          description: >
+            The opaque pagination key from a previous response, to get the next
+            page of results.
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmissionSearch'
+        '400':
+          description: Bad request. A query parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden. Access to this API is denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests. The request is throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /label-submissions/{source_id}:
+    get:
+      tags:
+        - Fingerprint
+      operationId: getLabelSubmission
+      summary: Get a label submission
+      description: >
+        Gets the status of an async label submission, made through `POST
+        /labels/bulk`, `POST /labels/upload` or the
+
+        Dashboard. Submission details are retained for 30 days.
+
+
+        Poll until `status` is `completed` or `failed`. While the submission is
+        `queued` or `running`, the totals and
+
+        `errors` reflect the batches processed so far.
+
+
+        `errors` maps an event ID to the problems found with that event.
+        Problems not tied to a single event, such as an
+
+        invalid file header or a row whose event ID couldn't be read, are listed
+        in `submission_errors`. At most 25
+
+        errors are kept for each error code, across both fields.
+
+
+        Error codes for events and rows:
+
+        - `invalid_event_id` - the event ID isn't a valid Fingerprint event ID.
+
+        - `malformed_event_id` - the event ID can't be looked up.
+
+        - `unknown_event_id` - no event with this ID exists in the workspace.
+
+        - `event_too_old` - the event is older than the submission allows.
+
+        - `duplicate_event_id` - the event appears more than once in the
+        submission.
+
+        - `duplicate_label` - a label is set more than once for the same event,
+        or a CSV label column appears twice.
+
+        - `unsupported_client_type` - the event is from a platform Fraud Score
+        doesn't support.
+
+
+        Error codes for CSV uploads only:
+
+        - `file_too_large`, `too_many_rows` - the file exceeds the size or row
+        limit.
+
+        - `empty_file`, `invalid_header`, `unsupported_encoding`,
+        `unsupported_file_format` - the file can't be read.
+
+        - `unreadable_row`, `wrong_column_count`, `invalid_label_value`,
+        `row_too_large` - a row can't be processed.
+
+
+        Error code for the submission as a whole:
+
+        - `events_not_written` - the submission failed before all its events
+        were written. Submit them again.
+
+
+        Fraud Score can also reject an event with its own error code.
+      parameters:
+        - name: source_id
+          in: path
+          required: true
+          description: >-
+            The submission's ID, the `source_id` returned when it was submitted
+            through `POST /labels/bulk` or `POST /labels/upload`, or listed by
+            `GET /label-submissions`.
+          schema:
+            type: string
+            examples:
+              - 1786370416667.4gsLK5
+            example: 1786370416667.4gsLK5
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelSubmission'
+        '403':
+          description: Forbidden. Access to this API is denied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found. The label submission does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too Many Requests. The request is throttled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -1205,8 +1678,8 @@ components:
       description: >
         Identifies how the event was generated.
 
-        - `device` - the event was generated by the JS agent or a mobile SDK
-        running on an end-user device.
+        - `device` - the event was generated by the JavaScript agent or a mobile
+        SDK running on an end-user device.
 
         - `edge` - the event was generated by the Automation Intelligence API
         (`/edge` endpoint), analyzing a request intercepted at the edge.
@@ -1646,6 +2119,7 @@ components:
         - payload_too_large
         - service_unavailable
         - ruleset_not_found
+        - label_submission_not_found
       description: >
         Error code:
 
@@ -1684,7 +2158,7 @@ components:
           not ready for updates yet. Try again.
           This error happens in rare cases when update API is called immediately
           after receiving the event ID on the client. In case you need to send
-          information right away, we recommend using the JS agent API instead.
+          information right away, we recommend using the JavaScript agent API instead.
         * `failed` - Internal server error.
 
         * `event_not_found` - The specified event ID was not found. It never
@@ -1700,6 +2174,10 @@ components:
 
         * `ruleset_not_found` - The specified ruleset was not found. It never
         existed or it has been deleted.
+
+        * `label_submission_not_found` - The specified label submission was not
+        found. It never existed, or it is
+          older than the 30 days submissions are retained for.
     Error:
       type: object
       required:
@@ -2304,6 +2782,7 @@ components:
           items:
             $ref: '#/components/schemas/RuleActionHeaderField'
     EventRuleActionAllow:
+      title: Allow
       description: >-
         Informs the client that the request should be forwarded to the origin
         with optional request header modifications.
@@ -2335,6 +2814,7 @@ components:
         - '{"title":"Forbidden"}'
       description: The response body to send to the client.
     EventRuleActionBlock:
+      title: Block
       description: >-
         Informs the client the request should be blocked using the response
         described by this rule action.
@@ -2625,7 +3105,7 @@ components:
         - DE
       description: >
         Country of the request (Android SDK version >= 2.4.0, iOS SDK version >=
-        2.9.0, JS agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown.
+        2.9.0, JavaScript agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown.
     HighActivity:
       type: boolean
       description: Flag indicating if the request came from a high-activity visitor.
@@ -3147,6 +3627,13 @@ components:
             examples:
               - automation_tool
             description: Customer-facing label name defined by the customer.
+          category:
+            type: string
+            examples:
+              - account_takeover
+            description: >-
+              The fraud category of the label, chosen when the label was
+              created, for example `payment_fraud` or `account_takeover`.
           prediction:
             type: boolean
           ml_score:
@@ -3157,15 +3644,38 @@ components:
             minimum: 0
             maximum: 1
             description: Raw model score between 0 and 1.
+          version:
+            type: string
+            examples:
+              - '3'
+            description: >-
+              The version of the model that produced this prediction. Each label
+              has a separate model for each platform (web, iOS and Android) with
+              its own version, so compare versions only for the same label and
+              platform.
+          threshold:
+            type: number
+            format: double
+            examples:
+              - 0.6
+            minimum: 0
+            maximum: 1
+            description: >-
+              The threshold this prediction used. `prediction` is `true` when
+              `ml_score` is greater than or equal to `threshold`. You can change
+              the threshold for each label in the Dashboard.
       description: >
-        Each label returns a prediction (true or false) for a specific use case
-        (label field) based on a machine learning score. The machine learning
-        score is determined by a model trained on customer data for that use
-        case. This field is in the beta phase and only available to select
-        customers. If you are interested, please [contact our support
-        team](https://fingerprint.com/support/).
+        Fraud Score predictions for this event, one item per label with an
+        active Fraud Score model in your workspace. Each item returns a
+        prediction (true or false) for a specific label, based on a machine
+        learning score from a model trained on the fraud labels you submitted.
+        Use predictions as one input to your fraud decisions, alongside your own
+        investigation, rather than as the only basis for decisions that
+        significantly affect your users. Available only to workspaces with Fraud
+        Score enabled.
     Event:
       type: object
+      title: Event
       description: >
         Contains results from Fingerprint Identification and all active Smart
         Signals, or from the Automation Intelligence API. Check `source` to see
@@ -3586,6 +4096,488 @@ components:
             This value represents the total number of events matching the search
             query, up to the limit provided in the `total_hits` query parameter.
             Only present if the `total_hits` query parameter was provided.
+    LabelSubmissionLabel:
+      type: object
+      description: A single label to apply (or unset) on an event.
+      required:
+        - label
+        - state
+      properties:
+        label:
+          type: string
+          description: The user-defined label slug.
+          pattern: ^[a-z0-9]+(?:_[a-z0-9]+)*$
+          maxLength: 64
+          examples:
+            - fake_account
+        state:
+          type: boolean
+          description: >-
+            The desired state of the label, `true` for the label is applied,
+            `false` to unset it.
+          examples:
+            - true
+    LabelSubmissionEventRequest:
+      type: object
+      description: Submits labels for a single event, processed synchronously.
+      required:
+        - event_id
+        - labels
+      properties:
+        event_id:
+          type: string
+          description: The event ID being labelled. Must be no more than 30 days old.
+          examples:
+            - 1735401600000.AbCdEf
+        labels:
+          type: array
+          description: The list of labels to submit. A label may appear only once.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LabelSubmissionLabel'
+    LabelSubmissionEventOutcome:
+      type: string
+      enum:
+        - applied
+        - unchanged
+        - rejected
+      description: >
+        The result of labelling the event:
+
+        * `applied` - The labels were stored, changing the event's labelled
+        state.
+
+        * `unchanged` - The event's labelled state already matched every
+        submitted label, nothing was changed.
+
+        * `rejected` - The labels could not be stored, and the event's labelled
+        state is unchanged. See `errors`.
+      examples:
+        - applied
+    LabelSubmissionError:
+      type: object
+      description: >-
+        A stable error code and message describing why labels in a submission
+        could not be applied.
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: >-
+            A stable, machine-readable code for the problem, such as
+            `invalid_event_id` or `invalid_header`. The operation that returns
+            the error lists the codes it can report. Branch on this rather than
+            on `message`.
+          examples:
+            - invalid_event_id
+        message:
+          type: string
+          description: >-
+            A human-readable explanation of the problem, for logs and display.
+            Its wording can change, so don't parse it.
+          examples:
+            - event id is invalid
+    LabelSubmissionEventResult:
+      type: object
+      description: The result of a synchronous label submission.
+      required:
+        - source_id
+        - source_type
+        - event_id
+        - status
+      properties:
+        source_id:
+          type: string
+          description: The ID of this submission.
+          examples:
+            - 1786370416667.4gsLK5
+        source_type:
+          type: string
+          description: >-
+            How the labels were submitted. Always `server_api` for `POST
+            /labels`. See `source_type` on `GET /label-submissions/{source_id}`
+            for every value.
+          examples:
+            - server_api
+        event_id:
+          type: string
+          description: The event ID that was labelled.
+          examples:
+            - 1735401600000.AbCdEf
+        status:
+          $ref: '#/components/schemas/LabelSubmissionEventOutcome'
+        errors:
+          type: array
+          description: >-
+            The reasons the labels were rejected. Omitted unless `status` is
+            `rejected`.
+          items:
+            $ref: '#/components/schemas/LabelSubmissionError'
+    LabelSubmissionUploadRequest:
+      type: object
+      description: Requests a destination to upload a CSV file of Fraud Labels to.
+      required:
+        - file_name
+      properties:
+        file_name:
+          type: string
+          description: The name of the file.
+          pattern: ^[a-zA-Z0-9-_]+\.csv$
+          examples:
+            - fraud-labels-2026-08-31.csv
+    LabelSubmissionUploadDestination:
+      type: object
+      description: A destination to upload a CSV file of Fraud Labels to.
+      required:
+        - source_id
+        - source_type
+        - upload_url
+        - upload_headers
+      properties:
+        source_id:
+          type: string
+          description: The ID of this submission.
+          examples:
+            - 1788461189161.aUfIb0
+        source_type:
+          type: string
+          description: >-
+            How the labels were submitted. Always `api_csv` for `POST
+            /labels/upload`; the same file uploaded in the Dashboard is
+            `dashboard_csv`. See `source_type` on `GET
+            /label-submissions/{source_id}` for every value.
+          examples:
+            - api_csv
+        upload_url:
+          type: string
+          format: uri
+          description: The URL you will `PUT` your file to.
+          examples:
+            - >-
+              https://fraud-labels-ingest.s3.amazonaws.com/uploads/sub_1234/1788461189161.aUfIb0?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=1800
+        upload_headers:
+          type: object
+          description: >
+            Object of headers you must include when making your `PUT` request.
+
+
+            Each key is a header name, and each value is the list of values to
+            send
+
+            for that header.
+
+
+            These include `If-None-Match: *`, which makes the upload write-once:
+
+            each `upload_url` accepts exactly one file. A second `PUT` to the
+            same
+
+            URL is rejected with `412 Precondition Failed`, because the
+            submission
+
+            is already bound to the file it received. Upload a different file by
+
+            requesting a new `upload_url`.
+
+
+            This matters for retries. If a `PUT` fails in a way that leaves you
+
+            unsure whether it arrived — a dropped connection, a timeout —
+            retrying
+
+            it may come back `412`, which means the original `PUT` succeeded and
+            the
+
+            file is being processed. Treat that as success rather than as an
+            upload
+
+            failure. A `409` means a concurrent `PUT` to the same URL is in
+            flight.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+              examples:
+                - text/csv
+          required: []
+          examples:
+            - Content-Type:
+                - text/csv
+              Host:
+                - fraud-labels-ingest.s3.amazonaws.com
+              If-None-Match:
+                - '*'
+    LabelSubmissionBulkEvent:
+      type: object
+      description: The labels to apply (or unset) for a single event.
+      required:
+        - event_id
+        - labels
+      properties:
+        event_id:
+          type: string
+          description: >-
+            The event ID being labelled. Must be no more than 6 months old, and
+            must appear only once in the submission.
+          examples:
+            - 1735401600000.AbCdEf
+        labels:
+          type: array
+          description: >-
+            The list of labels to submit. A label may appear only once per
+            event.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LabelSubmissionLabel'
+    LabelSubmissionBulkRequest:
+      type: object
+      description: Submits a batch of label updates for processing.
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          description: The list of events to label, a maximum of 1,000.
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/LabelSubmissionBulkEvent'
+    LabelSubmissionBulkOutcome:
+      type: string
+      enum:
+        - queued
+        - rejected
+      description: >
+        The status of the submission:
+
+        * `queued` - Passed structural and semantic validation and has been
+        queued for asynchronous processing.
+
+        * `rejected` - Failed validation. Nothing in the submission was queued
+        or processed. See `errors`.
+      examples:
+        - queued
+    LabelSubmissionBulkResult:
+      type: object
+      description: The result of a bulk label submission.
+      required:
+        - source_id
+        - source_type
+        - status
+      properties:
+        source_id:
+          type: string
+          description: The ID of this submission.
+          examples:
+            - 1786370416667.4gsLK5
+        source_type:
+          type: string
+          description: >-
+            How the labels were submitted. Always `server_api` for `POST
+            /labels/bulk`. See `source_type` on `GET
+            /label-submissions/{source_id}` for every value.
+          examples:
+            - server_api
+        status:
+          $ref: '#/components/schemas/LabelSubmissionBulkOutcome'
+        errors:
+          type: object
+          description: >-
+            Map of Event IDs to the reasons they were rejected. Omitted when
+            `status` is `queued`.
+          required: []
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/LabelSubmissionError'
+    LabelSubmissionStatus:
+      type: string
+      enum:
+        - queued
+        - running
+        - completed
+        - failed
+      description: >
+        The status of the submission being processed:
+
+        * `queued` - Accepted, but not yet picked up for processing.
+
+        * `running` - Being parsed and recorded.
+
+        * `completed` - Finished processing. Individual events may still have
+        been rejected or rows left unprocessable — see `total_rejected` and
+        `total_unprocessable`.
+
+        * `failed` - Could not be processed at all (e.g. the upload wasn't a
+        valid CSV).
+      examples:
+        - completed
+    LabelSubmission:
+      type: object
+      description: The status of an async label submission.
+      required:
+        - source_id
+        - source_type
+        - submitted_at
+        - status
+      properties:
+        source_id:
+          type: string
+          description: The ID of this submission.
+          examples:
+            - 1786370416667.4gsLK5
+        source_type:
+          type: string
+          description: >
+            How the labels were submitted. Submissions made in the Dashboard are
+            listed alongside your own:
+
+            * `server_api` - labels submitted through `POST /labels/bulk`.
+
+            * `api_csv` - a CSV file uploaded through `POST /labels/upload`.
+
+            * `dashboard_csv` - a CSV file uploaded in the Dashboard.
+
+            * `dashboard_bulk` - labels for events selected in bulk in the
+            Dashboard.
+
+            * `dashboard_event` - labels attached to a single event in the
+            Dashboard.
+
+            * `dashboard_visitor` - labels attached to a visitor in the
+            Dashboard.
+
+
+            A plain string rather than an enum, so treat a value not listed here
+            as another way of submitting labels.
+          examples:
+            - server_api
+            - api_csv
+        source_context:
+          type: string
+          description: >-
+            The name of the uploaded file, for a submission made by uploading a
+            CSV file. Omitted for every other type of submission.
+          examples:
+            - fraud-labels-2026-08-31.csv
+        submitted_at:
+          type: string
+          format: date-time
+          description: RFC3339 timestamp when the labels were submitted.
+          examples:
+            - '2026-08-13T21:52:44+00:00'
+        status:
+          $ref: '#/components/schemas/LabelSubmissionStatus'
+        total_applied:
+          type: integer
+          format: int32
+          description: >-
+            Total number of events that had their labels applied. Always present
+            on `GET /label-submissions/{source_id}`, which reports the count
+            from the batches processed so far while `status` is still `queued`
+            or `running`, and the final count once it is `completed` or
+            `failed`. Omitted by `GET /label-submissions` for a submission whose
+            `status` is still `queued` or `running`, because a list response
+            does not compute in-progress counts. Absent means "not known yet",
+            never "no events applied" — fetch the submission by `source_id` to
+            get it.
+          examples:
+            - 10
+        total_unchanged:
+          type: integer
+          format: int32
+          description: >-
+            Total number of events that had their labels unchanged. Always
+            present on `GET /label-submissions/{source_id}`, which reports the
+            count from the batches processed so far while `status` is still
+            `queued` or `running`, and the final count once it is `completed` or
+            `failed`. Omitted by `GET /label-submissions` for a submission whose
+            `status` is still `queued` or `running`, because a list response
+            does not compute in-progress counts. Absent means "not known yet",
+            never "no events unchanged" — fetch the submission by `source_id` to
+            get it.
+          examples:
+            - 5
+        total_rejected:
+          type: integer
+          format: int32
+          description: >-
+            Total number of events that had their labels rejected. Always
+            present on `GET /label-submissions/{source_id}`, which reports the
+            count from the batches processed so far while `status` is still
+            `queued` or `running`, and the final count once it is `completed` or
+            `failed`. Omitted by `GET /label-submissions` for a submission whose
+            `status` is still `queued` or `running`, because a list response
+            does not compute in-progress counts. Absent means "not known yet",
+            never "no events rejected" — fetch the submission by `source_id` to
+            get it.
+          examples:
+            - 0
+        total_unprocessable:
+          type: integer
+          format: int32
+          description: >-
+            Total number of rows in the uploaded file that could not be
+            processed, so no labels were applied for them: an unreadable row, a
+            row with the wrong number of columns, an invalid event ID or label
+            value, an event too old to label, or a repeat of an event ID already
+            earlier in the file. Unlike `total_rejected`, these are problems
+            with the file itself; `errors` says what was wrong with each. Always
+            present on `GET /label-submissions/{source_id}`, which reports 0
+            until the whole file has been parsed — the count is final from then
+            on, even while `status` is still `running`. Omitted by `GET
+            /label-submissions` for a submission whose `status` is still
+            `queued` or `running`, because a list response does not compute
+            in-progress counts. Absent means "not known yet", never "no rows
+            unprocessable" — fetch the submission by `source_id` to get it.
+          examples:
+            - 0
+        errors:
+          type: object
+          description: >-
+            Map of event IDs to the errors found with that event. Errors not
+            tied to a single event are in `submission_errors` instead. Only
+            returned by `GET /label-submissions/{source_id}`, which reports the
+            errors recorded so far while `status` is still `queued` or
+            `running`, and the full set once it is `completed` or `failed`. `GET
+            /label-submissions` never includes this field. Omitted when no event
+            has an error.
+          required: []
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/LabelSubmissionError'
+        submission_errors:
+          type: array
+          description: >-
+            Errors not tied to a single event: problems with the uploaded file
+            as a whole, such as an invalid header or too many rows; rows whose
+            event ID couldn't be read; and `events_not_written` when the
+            submission failed before all its events were written. Only returned
+            by `GET /label-submissions/{source_id}`, the same way as `errors`.
+            `GET /label-submissions` never includes this field. Omitted when
+            there are none.
+          items:
+            $ref: '#/components/schemas/LabelSubmissionError'
+    LabelSubmissionSearch:
+      type: object
+      description: A page of label submissions.
+      required:
+        - submissions
+      properties:
+        submissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabelSubmission'
+        pagination_key:
+          type: string
+          description: >-
+            An opaque pagination key. Pass it as the `pagination_key` query
+            parameter to get the next page. Absent when there is no next page.
+          examples:
+            - MTc4NjM3MDQxNjY2NzoxNzg2MzcwNDE2NjY3LjRnc0xLNQ
     SearchEventsBot:
       type: string
       enum:

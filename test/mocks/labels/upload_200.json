@@ -1,0 +1,16 @@
+{
+  "source_id": "1788461189161.aUfIb0",
+  "source_type": "api_csv",
+  "upload_url": "https://fraud-labels-ingest.s3.amazonaws.com/uploads/sub_1234/1788461189161.aUfIb0?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=1800",
+  "upload_headers": {
+    "Content-Type": [
+      "text/csv"
+    ],
+    "Host": [
+      "fraud-labels-ingest.s3.amazonaws.com"
+    ],
+    "If-None-Match": [
+      "*"
+    ]
+  }
+}

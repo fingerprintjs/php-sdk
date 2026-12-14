@@ -9,6 +9,9 @@ use Fingerprint\ServerSdk\Model\BotResult;
 use Fingerprint\ServerSdk\Model\ErrorCode;
 use Fingerprint\ServerSdk\Model\EventSource;
 use Fingerprint\ServerSdk\Model\IncrementalIdentificationStatus;
+use Fingerprint\ServerSdk\Model\LabelSubmissionBulkOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionStatus;
 use Fingerprint\ServerSdk\Model\ProxyConfidence;
 use Fingerprint\ServerSdk\Model\RareDevicePercentileBucket;
 use Fingerprint\ServerSdk\Model\RuleActionType;
@@ -40,6 +43,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ErrorCode::class)]
 #[CoversClass(EventSource::class)]
 #[CoversClass(IncrementalIdentificationStatus::class)]
+#[CoversClass(LabelSubmissionBulkOutcome::class)]
+#[CoversClass(LabelSubmissionEventOutcome::class)]
+#[CoversClass(LabelSubmissionStatus::class)]
 #[CoversClass(ProxyConfidence::class)]
 #[CoversClass(RareDevicePercentileBucket::class)]
 #[CoversClass(RuleActionType::class)]
@@ -107,6 +113,9 @@ class EnumCoverageTest extends TestCase
             'ErrorCode' => [ErrorCode::class],
             'EventSource' => [EventSource::class],
             'IncrementalIdentificationStatus' => [IncrementalIdentificationStatus::class],
+            'LabelSubmissionBulkOutcome' => [LabelSubmissionBulkOutcome::class],
+            'LabelSubmissionEventOutcome' => [LabelSubmissionEventOutcome::class],
+            'LabelSubmissionStatus' => [LabelSubmissionStatus::class],
             'ProxyConfidence' => [ProxyConfidence::class],
             'RareDevicePercentileBucket' => [RareDevicePercentileBucket::class],
             'RuleActionType' => [RuleActionType::class],
