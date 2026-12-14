@@ -1,5 +1,17 @@
 # Fingerprint Server PHP SDK
 
+## 7.10.0-beta.0
+
+### Minor Changes
+
+- **labels**: Add `POST /labels/bulk` and `POST /labels/upload` for async Fraud Label submissions, and `GET /label-submissions` / `GET /label-submissions/{source_id}` for tracking submission status ([d3b505c](https://github.com/fingerprintjs/php-sdk/commit/d3b505c17b762621e92acf91addb1bc6baf9f0be))
+- **labels**: Add `POST /labels` endpoint (`submitEventFraudLabels`) for submitting confirmed fraud outcomes on events ([d3b505c](https://github.com/fingerprintjs/php-sdk/commit/d3b505c17b762621e92acf91addb1bc6baf9f0be))
+- **events**: Add `category`, `version`, and `threshold` fields to `Labels` smart signal items ([d3b505c](https://github.com/fingerprintjs/php-sdk/commit/d3b505c17b762621e92acf91addb1bc6baf9f0be))
+
+### Patch Changes
+
+- Send the `Content-Type: application/json` header with requests that have a JSON body. ([f94d7e8](https://github.com/fingerprintjs/php-sdk/commit/f94d7e8d80b1bf7cbcb8c042255032c583df3a50))
+
 ## 7.9.0
 
 ### Minor Changes

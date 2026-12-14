@@ -90,7 +90,7 @@ class FingerprintApi
     /**
      * @var string integration information
      */
-    protected string $integration_info = 'fingerprint-pro-server-php-sdk/7.9.0';
+    protected string $integration_info = 'fingerprint-pro-server-php-sdk/7.10.0-beta.0';
 
     /**
      * @param Configuration        $config API client configuration
@@ -2144,6 +2144,7 @@ class FingerprintApi
         $headerParams = [];
 
         $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_upload_request));
+        $headers['Content-Type'] = 'application/json';
 
         if ($this->config->getUserAgent()) {
             $headers['User-Agent'] = $this->config->getUserAgent();
@@ -2351,6 +2352,7 @@ class FingerprintApi
         $headerParams = [];
 
         $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_bulk_request));
+        $headers['Content-Type'] = 'application/json';
 
         if ($this->config->getUserAgent()) {
             $headers['User-Agent'] = $this->config->getUserAgent();
@@ -2558,6 +2560,7 @@ class FingerprintApi
         $headerParams = [];
 
         $httpBody = Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($label_submission_event_request));
+        $headers['Content-Type'] = 'application/json';
 
         if ($this->config->getUserAgent()) {
             $headers['User-Agent'] = $this->config->getUserAgent();
