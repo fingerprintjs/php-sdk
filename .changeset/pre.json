@@ -5,9 +5,12 @@
     "@fingerprint/php-sdk": "7.9.0"
   },
   "changesets": [
+    "event-rule-action-ruleset-updated-at",
     "json-content-type-header",
+    "label-submission-expired-status",
     "label-submissions-async",
     "labels-endpoint",
-    "labels-smart-signal-fields"
+    "labels-smart-signal-fields",
+    "vpn-origin-country-confidence"
   ]
 }
