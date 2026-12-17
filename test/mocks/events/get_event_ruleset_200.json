@@ -121,7 +121,8 @@
   "vpn_confidence": "high",
   "vpn_ml_score": 0.2,
   "vpn_origin_timezone": "Europe/Berlin",
-  "vpn_origin_country": "unknown",
+  "vpn_origin_country": "DE",
+  "vpn_origin_country_confidence": "high",
   "vpn_methods": {
     "timezone_mismatch": false,
     "public_vpn": false,
@@ -343,6 +344,7 @@
     ],
     "body": "{\"title\":\"Forbidden\"}",
     "ruleset_id": "rs_b1k1blhqpOX3kU",
+    "ruleset_updated_at": "2026-01-01T12:30:00.123Z",
     "rule_id": "r_uE0af8497PFAOD",
     "rule_expression": "bot in [\"bad\"] || incognito"
   }

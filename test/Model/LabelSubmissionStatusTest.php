@@ -19,11 +19,12 @@ class LabelSubmissionStatusTest extends TestCase
     public function testEnumCases(): void
     {
         $cases = LabelSubmissionStatus::cases();
-        $this->assertCount(4, $cases);
+        $this->assertCount(5, $cases);
         $this->assertContains(LabelSubmissionStatus::QUEUED, $cases);
         $this->assertContains(LabelSubmissionStatus::RUNNING, $cases);
         $this->assertContains(LabelSubmissionStatus::COMPLETED, $cases);
         $this->assertContains(LabelSubmissionStatus::FAILED, $cases);
+        $this->assertContains(LabelSubmissionStatus::EXPIRED, $cases);
     }
 
     /**
@@ -35,6 +36,7 @@ class LabelSubmissionStatusTest extends TestCase
         $this->assertEquals('running', LabelSubmissionStatus::RUNNING->value);
         $this->assertEquals('completed', LabelSubmissionStatus::COMPLETED->value);
         $this->assertEquals('failed', LabelSubmissionStatus::FAILED->value);
+        $this->assertEquals('expired', LabelSubmissionStatus::EXPIRED->value);
     }
 
     /**
@@ -46,6 +48,7 @@ class LabelSubmissionStatusTest extends TestCase
         $this->assertSame(LabelSubmissionStatus::RUNNING, LabelSubmissionStatus::from('running'));
         $this->assertSame(LabelSubmissionStatus::COMPLETED, LabelSubmissionStatus::from('completed'));
         $this->assertSame(LabelSubmissionStatus::FAILED, LabelSubmissionStatus::from('failed'));
+        $this->assertSame(LabelSubmissionStatus::EXPIRED, LabelSubmissionStatus::from('expired'));
     }
 
     /**
@@ -65,5 +68,6 @@ class LabelSubmissionStatusTest extends TestCase
         $this->assertSame(LabelSubmissionStatus::RUNNING, ObjectSerializer::deserialize('running', LabelSubmissionStatus::class));
         $this->assertSame(LabelSubmissionStatus::COMPLETED, ObjectSerializer::deserialize('completed', LabelSubmissionStatus::class));
         $this->assertSame(LabelSubmissionStatus::FAILED, ObjectSerializer::deserialize('failed', LabelSubmissionStatus::class));
+        $this->assertSame(LabelSubmissionStatus::EXPIRED, ObjectSerializer::deserialize('expired', LabelSubmissionStatus::class));
     }
 }

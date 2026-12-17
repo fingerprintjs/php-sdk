@@ -24,6 +24,7 @@ use Fingerprint\ServerSdk\Model\SearchEventsSource;
 use Fingerprint\ServerSdk\Model\SearchEventsVpnConfidence;
 use Fingerprint\ServerSdk\Model\TamperingConfidence;
 use Fingerprint\ServerSdk\Model\VpnConfidence;
+use Fingerprint\ServerSdk\Model\VpnOriginCountryConfidence;
 use Fingerprint\ServerSdk\ObjectSerializer;
 use Fingerprint\ServerSdk\Sealed\DecryptionAlgorithm;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -58,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SearchEventsVpnConfidence::class)]
 #[CoversClass(TamperingConfidence::class)]
 #[CoversClass(VpnConfidence::class)]
+#[CoversClass(VpnOriginCountryConfidence::class)]
 #[CoversClass(DecryptionAlgorithm::class)]
 class EnumCoverageTest extends TestCase
 {
@@ -128,6 +130,7 @@ class EnumCoverageTest extends TestCase
             'SearchEventsVpnConfidence' => [SearchEventsVpnConfidence::class],
             'TamperingConfidence' => [TamperingConfidence::class],
             'VpnConfidence' => [VpnConfidence::class],
+            'VpnOriginCountryConfidence' => [VpnOriginCountryConfidence::class],
             'DecryptionAlgorithm' => [DecryptionAlgorithm::class],
         ];
     }

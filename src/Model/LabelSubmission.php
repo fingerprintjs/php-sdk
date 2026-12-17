@@ -453,7 +453,7 @@ class LabelSubmission implements ModelInterface, \ArrayAccess, \JsonSerializable
     /**
      * Sets total_applied.
      *
-     * @param int $total_applied Total number of events that had their labels applied. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events applied\" — fetch the submission by `source_id` to get it.
+     * @param int $total_applied Total number of events that had their labels applied. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events applied\" — fetch the submission by `source_id` to get it.
      *
      */
     public function setTotalApplied(int $total_applied): self
@@ -475,7 +475,7 @@ class LabelSubmission implements ModelInterface, \ArrayAccess, \JsonSerializable
     /**
      * Sets total_unchanged.
      *
-     * @param int $total_unchanged Total number of events that had their labels unchanged. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events unchanged\" — fetch the submission by `source_id` to get it.
+     * @param int $total_unchanged Total number of events that had their labels unchanged. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events unchanged\" — fetch the submission by `source_id` to get it.
      *
      */
     public function setTotalUnchanged(int $total_unchanged): self
@@ -497,7 +497,7 @@ class LabelSubmission implements ModelInterface, \ArrayAccess, \JsonSerializable
     /**
      * Sets total_rejected.
      *
-     * @param int $total_rejected Total number of events that had their labels rejected. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed` or `failed`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events rejected\" — fetch the submission by `source_id` to get it.
+     * @param int $total_rejected Total number of events that had their labels rejected. Always present on `GET /label-submissions/{source_id}`, which reports the count from the batches processed so far while `status` is still `queued` or `running`, and the final count once it is `completed`, `failed` or `expired`. Omitted by `GET /label-submissions` for a submission whose `status` is still `queued` or `running`, because a list response does not compute in-progress counts. Absent means \"not known yet\", never \"no events rejected\" — fetch the submission by `source_id` to get it.
      *
      */
     public function setTotalRejected(int $total_rejected): self
@@ -542,7 +542,7 @@ class LabelSubmission implements ModelInterface, \ArrayAccess, \JsonSerializable
     /**
      * Sets errors.
      *
-     * @param array<string,LabelSubmissionError[]> $errors Map of event IDs to the errors found with that event. Errors not tied to a single event are in `submission_errors` instead. Only returned by `GET /label-submissions/{source_id}`, which reports the errors recorded so far while `status` is still `queued` or `running`, and the full set once it is `completed` or `failed`. `GET /label-submissions` never includes this field. Omitted when no event has an error.
+     * @param array<string,LabelSubmissionError[]> $errors Map of event IDs to the errors found with that event. Errors not tied to a single event are in `submission_errors` instead. Only returned by `GET /label-submissions/{source_id}`, which reports the errors recorded so far while `status` is still `queued` or `running`, and the full set once it is `completed`, `failed` or `expired`. `GET /label-submissions` never includes this field. Omitted when no event has an error.
      *
      */
     public function setErrors(array $errors): self

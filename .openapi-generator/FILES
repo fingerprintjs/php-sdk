@@ -73,6 +73,7 @@ docs/Model/Velocity.md
 docs/Model/VelocityData.md
 docs/Model/VpnConfidence.md
 docs/Model/VpnMethods.md
+docs/Model/VpnOriginCountryConfidence.md
 docs/Model/WebGlBasics.md
 docs/Model/WebGlExtensions.md
 docs/Sealed/DecryptionKey.md
@@ -155,6 +156,7 @@ src/Model/Velocity.php
 src/Model/VelocityData.php
 src/Model/VpnConfidence.php
 src/Model/VpnMethods.php
+src/Model/VpnOriginCountryConfidence.php
 src/Model/WebGlBasics.php
 src/Model/WebGlExtensions.php
 src/ObjectSerializer.php

@@ -35,10 +35,11 @@ namespace Fingerprint\ServerSdk\Model;
  * `running` - Being parsed and recorded.
  * `completed` - Finished processing. Individual events may still have been rejected or rows left unprocessable — see `total_rejected` and `total_unprocessable`.
  * `failed` - Could not be processed at all (e.g. the upload wasn't a valid CSV).
+ * `expired` - No file was uploaded before the upload URL expired. Nothing was processed; request a new upload URL to try again.
  *
  * @category Enum
  *
- * @description The status of the submission being processed: * &#x60;queued&#x60; - Accepted, but not yet picked up for processing. * &#x60;running&#x60; - Being parsed and recorded. * &#x60;completed&#x60; - Finished processing. Individual events may still have been rejected or rows left unprocessable — see &#x60;total_rejected&#x60; and &#x60;total_unprocessable&#x60;. * &#x60;failed&#x60; - Could not be processed at all (e.g. the upload wasn&#39;t a valid CSV).
+ * @description The status of the submission being processed: * &#x60;queued&#x60; - Accepted, but not yet picked up for processing. * &#x60;running&#x60; - Being parsed and recorded. * &#x60;completed&#x60; - Finished processing. Individual events may still have been rejected or rows left unprocessable — see &#x60;total_rejected&#x60; and &#x60;total_unprocessable&#x60;. * &#x60;failed&#x60; - Could not be processed at all (e.g. the upload wasn&#39;t a valid CSV). * &#x60;expired&#x60; - No file was uploaded before the upload URL expired. Nothing was processed; request a new upload URL to try again.
  *
  * @author   Fingerprint
  *
@@ -53,4 +54,5 @@ enum LabelSubmissionStatus: string
     case RUNNING = 'running';
     case COMPLETED = 'completed';
     case FAILED = 'failed';
+    case EXPIRED = 'expired';
 }

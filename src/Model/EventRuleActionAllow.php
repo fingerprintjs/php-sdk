@@ -64,6 +64,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $openAPITypes = [
         'ruleset_id' => 'string',
+        'ruleset_updated_at' => 'string',
         'rule_id' => 'string',
         'rule_expression' => 'string',
         'type' => '\Fingerprint\ServerSdk\Model\RuleActionType',
@@ -81,6 +82,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $openAPIFormats = [
         'ruleset_id' => null,
+        'ruleset_updated_at' => null,
         'rule_id' => null,
         'rule_expression' => null,
         'type' => null,
@@ -94,6 +96,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $openAPINullables = [
         'ruleset_id' => false,
+        'ruleset_updated_at' => false,
         'rule_id' => false,
         'rule_expression' => false,
         'type' => false,
@@ -115,6 +118,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $attributeMap = [
         'ruleset_id' => 'ruleset_id',
+        'ruleset_updated_at' => 'ruleset_updated_at',
         'rule_id' => 'rule_id',
         'rule_expression' => 'rule_expression',
         'type' => 'type',
@@ -128,6 +132,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $setters = [
         'ruleset_id' => 'setRulesetId',
+        'ruleset_updated_at' => 'setRulesetUpdatedAt',
         'rule_id' => 'setRuleId',
         'rule_expression' => 'setRuleExpression',
         'type' => 'setType',
@@ -141,6 +146,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
      */
     protected static array $getters = [
         'ruleset_id' => 'getRulesetId',
+        'ruleset_updated_at' => 'getRulesetUpdatedAt',
         'rule_id' => 'getRuleId',
         'rule_expression' => 'getRuleExpression',
         'type' => 'getType',
@@ -163,6 +169,7 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
     public function __construct(?array $data = null)
     {
         $this->setIfExists('ruleset_id', $data ?? [], null);
+        $this->setIfExists('ruleset_updated_at', $data ?? [], null);
         $this->setIfExists('rule_id', $data ?? [], null);
         $this->setIfExists('rule_expression', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
@@ -301,6 +308,28 @@ class EventRuleActionAllow implements ModelInterface, \ArrayAccess, \JsonSeriali
     public function setRulesetId(string $ruleset_id): self
     {
         $this->container['ruleset_id'] = $ruleset_id;
+
+        return $this;
+    }
+
+    /**
+     * Gets ruleset_updated_at.
+     *
+     */
+    public function getRulesetUpdatedAt(): ?string
+    {
+        return $this->container['ruleset_updated_at'];
+    }
+
+    /**
+     * Sets ruleset_updated_at.
+     *
+     * @param string $ruleset_updated_at When the ruleset was last updated in the Dashboard, as an RFC 3339 timestamp in UTC with millisecond precision. Ruleset updates take effect asynchronously, so a recently updated ruleset may still use its previous configuration for a short time.
+     *
+     */
+    public function setRulesetUpdatedAt(string $ruleset_updated_at): self
+    {
+        $this->container['ruleset_updated_at'] = $ruleset_updated_at;
 
         return $this;
     }

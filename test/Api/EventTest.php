@@ -105,6 +105,7 @@ class EventTest extends ApiTestCase
         $this->assertEquals($actualRuleAction->rule_id, $ruleAction->getRuleId());
         $this->assertEquals($actualRuleAction->rule_expression, $ruleAction->getRuleExpression());
         $this->assertEquals($actualRuleAction->ruleset_id, $ruleAction->getRulesetId());
+        $this->assertEquals('2026-01-01T12:30:00.123Z', $ruleAction->getRulesetUpdatedAt());
 
         $ruleActionHeaders = $ruleAction->getHeaders();
         $actualRuleActionHeaders = $actualRuleAction->headers;

@@ -17,6 +17,7 @@ class EventRuleActionTest extends TestCase
 {
     private const EXAMPLE = [
         'ruleset_id' => 'rs-001',
+        'ruleset_updated_at' => '2026-01-01T12:30:00.123Z',
         'rule_id' => 'rule-42',
         'rule_expression' => 'ip.country == "US"',
         'type' => RuleActionType::ALLOW,
@@ -32,6 +33,7 @@ class EventRuleActionTest extends TestCase
         $model = new EventRuleAction();
 
         $this->assertNull($model->getRulesetId());
+        $this->assertNull($model->getRulesetUpdatedAt());
         $this->assertNull($model->getRuleId());
         $this->assertNull($model->getRuleExpression());
         // Discriminator field is always overridden with the model name string via ArrayAccess.
@@ -50,6 +52,7 @@ class EventRuleActionTest extends TestCase
         $model = new EventRuleAction(self::EXAMPLE);
 
         $this->assertEquals(self::EXAMPLE['ruleset_id'], $model->getRulesetId());
+        $this->assertEquals('2026-01-01T12:30:00.123Z', $model->getRulesetUpdatedAt());
         $this->assertEquals(self::EXAMPLE['rule_id'], $model->getRuleId());
         $this->assertEquals(self::EXAMPLE['rule_expression'], $model->getRuleExpression());
         // Discriminator overrides the type value with the model name string.
@@ -66,6 +69,7 @@ class EventRuleActionTest extends TestCase
         $model = new EventRuleAction();
 
         $this->assertSame($model, $model->setRulesetId(self::EXAMPLE['ruleset_id']));
+        $this->assertSame($model, $model->setRulesetUpdatedAt(self::EXAMPLE['ruleset_updated_at']));
         $this->assertSame($model, $model->setRuleId(self::EXAMPLE['rule_id']));
         $this->assertSame($model, $model->setRuleExpression(self::EXAMPLE['rule_expression']));
         $this->assertSame($model, $model->setType(self::EXAMPLE['type']));
@@ -92,6 +96,7 @@ class EventRuleActionTest extends TestCase
         $deserialized = ObjectSerializer::deserialize(json_decode($json), EventRuleAction::class);
 
         $this->assertEquals($model->getRulesetId(), $deserialized->getRulesetId());
+        $this->assertEquals($model->getRulesetUpdatedAt(), $deserialized->getRulesetUpdatedAt());
         $this->assertEquals($model->getRuleId(), $deserialized->getRuleId());
         $this->assertEquals($model->getRuleExpression(), $deserialized->getRuleExpression());
         $this->assertEquals($model->getStatusCode(), $deserialized->getStatusCode());
@@ -177,6 +182,7 @@ class EventRuleActionTest extends TestCase
 
         $this->assertIsObject($serialized);
         $this->assertEquals(self::EXAMPLE['ruleset_id'], $serialized->ruleset_id);
+        $this->assertEquals('2026-01-01T12:30:00.123Z', $serialized->ruleset_updated_at);
         $this->assertEquals(self::EXAMPLE['body'], $serialized->body);
     }
 
