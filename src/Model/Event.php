@@ -128,6 +128,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => 'float',
         'vpn_origin_timezone' => 'string',
         'vpn_origin_country' => 'string',
+        'vpn_origin_country_confidence' => '\Fingerprint\ServerSdk\Model\VpnOriginCountryConfidence',
         'vpn_methods' => '\Fingerprint\ServerSdk\Model\VpnMethods',
         'high_activity_device' => 'bool',
         'rare_device' => 'bool',
@@ -207,6 +208,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => 'double',
         'vpn_origin_timezone' => null,
         'vpn_origin_country' => null,
+        'vpn_origin_country_confidence' => null,
         'vpn_methods' => null,
         'high_activity_device' => null,
         'rare_device' => null,
@@ -282,6 +284,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => false,
         'vpn_origin_timezone' => false,
         'vpn_origin_country' => false,
+        'vpn_origin_country_confidence' => false,
         'vpn_methods' => false,
         'high_activity_device' => false,
         'rare_device' => false,
@@ -365,6 +368,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => 'vpn_ml_score',
         'vpn_origin_timezone' => 'vpn_origin_timezone',
         'vpn_origin_country' => 'vpn_origin_country',
+        'vpn_origin_country_confidence' => 'vpn_origin_country_confidence',
         'vpn_methods' => 'vpn_methods',
         'high_activity_device' => 'high_activity_device',
         'rare_device' => 'rare_device',
@@ -440,6 +444,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => 'setVpnMlScore',
         'vpn_origin_timezone' => 'setVpnOriginTimezone',
         'vpn_origin_country' => 'setVpnOriginCountry',
+        'vpn_origin_country_confidence' => 'setVpnOriginCountryConfidence',
         'vpn_methods' => 'setVpnMethods',
         'high_activity_device' => 'setHighActivityDevice',
         'rare_device' => 'setRareDevice',
@@ -515,6 +520,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         'vpn_ml_score' => 'getVpnMlScore',
         'vpn_origin_timezone' => 'getVpnOriginTimezone',
         'vpn_origin_country' => 'getVpnOriginCountry',
+        'vpn_origin_country_confidence' => 'getVpnOriginCountryConfidence',
         'vpn_methods' => 'getVpnMethods',
         'high_activity_device' => 'getHighActivityDevice',
         'rare_device' => 'getRareDevice',
@@ -599,6 +605,7 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
         $this->setIfExists('vpn_ml_score', $data ?? [], null);
         $this->setIfExists('vpn_origin_timezone', $data ?? [], null);
         $this->setIfExists('vpn_origin_country', $data ?? [], null);
+        $this->setIfExists('vpn_origin_country_confidence', $data ?? [], null);
         $this->setIfExists('vpn_methods', $data ?? [], null);
         $this->setIfExists('high_activity_device', $data ?? [], null);
         $this->setIfExists('rare_device', $data ?? [], null);
@@ -2119,6 +2126,28 @@ class Event implements ModelInterface, \ArrayAccess, \JsonSerializable
     public function setVpnOriginCountry(string $vpn_origin_country): self
     {
         $this->container['vpn_origin_country'] = $vpn_origin_country;
+
+        return $this;
+    }
+
+    /**
+     * Gets vpn_origin_country_confidence.
+     *
+     */
+    public function getVpnOriginCountryConfidence(): string|VpnOriginCountryConfidence|null
+    {
+        return $this->container['vpn_origin_country_confidence'];
+    }
+
+    /**
+     * Sets vpn_origin_country_confidence.
+     *
+     * @param VpnOriginCountryConfidence|string $vpn_origin_country_confidence vpn_origin_country_confidence
+     *
+     */
+    public function setVpnOriginCountryConfidence(string|VpnOriginCountryConfidence $vpn_origin_country_confidence): self
+    {
+        $this->container['vpn_origin_country_confidence'] = $vpn_origin_country_confidence;
 
         return $this;
     }

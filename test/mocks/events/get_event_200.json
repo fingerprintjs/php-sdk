@@ -121,7 +121,8 @@
   "vpn_confidence": "high",
   "vpn_ml_score": 0.2,
   "vpn_origin_timezone": "Europe/Berlin",
-  "vpn_origin_country": "unknown",
+  "vpn_origin_country": "DE",
+  "vpn_origin_country_confidence": "high",
   "vpn_methods": {
     "timezone_mismatch": false,
     "public_vpn": false,

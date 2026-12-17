@@ -1540,10 +1540,10 @@ paths:
         Dashboard. Submission details are retained for 30 days.
 
 
-        Poll until `status` is `completed` or `failed`. While the submission is
-        `queued` or `running`, the totals and
+        Poll until `status` is `completed`, `failed` or `expired`. While the
+        submission is `queued` or `running`, the
 
-        `errors` reflect the batches processed so far.
+        totals and `errors` reflect the batches processed so far.
 
 
         `errors` maps an event ID to the problems found with that event.
@@ -2723,6 +2723,15 @@ components:
       examples:
         - rs_b1k1blhqpOX3kU
       description: The ID of the evaluated ruleset.
+    RulesetUpdatedAt:
+      type: string
+      examples:
+        - '2026-01-01T12:30:00.123Z'
+      description: >-
+        When the ruleset was last updated in the Dashboard, as an RFC 3339
+        timestamp in UTC with millisecond precision. Ruleset updates take effect
+        asynchronously, so a recently updated ruleset may still use its previous
+        configuration for a short time.
     RuleId:
       type: string
       examples:
@@ -2790,6 +2799,8 @@ components:
       properties:
         ruleset_id:
           $ref: '#/components/schemas/RulesetId'
+        ruleset_updated_at:
+          $ref: '#/components/schemas/RulesetUpdatedAt'
         rule_id:
           $ref: '#/components/schemas/RuleId'
         rule_expression:
@@ -2822,6 +2833,8 @@ components:
       properties:
         ruleset_id:
           $ref: '#/components/schemas/RulesetId'
+        ruleset_updated_at:
+          $ref: '#/components/schemas/RulesetUpdatedAt'
         rule_id:
           $ref: '#/components/schemas/RuleId'
         rule_expression:
@@ -3106,6 +3119,22 @@ components:
       description: >
         Country of the request (Android SDK version >= 2.4.0, iOS SDK version >=
         2.9.0, JavaScript agent >= 3.12.9 / 4.0.2), ISO 3166 format or unknown.
+    VpnOriginCountryConfidence:
+      type: string
+      enum:
+        - low
+        - medium
+        - high
+      description: >-
+        Confidence that `vpn_origin_country` is the country the device is really
+        in: "low", "medium", or "high". It rates the country only and is
+        independent of `vpn_confidence`, so a high-confidence VPN detection can
+        come with a low-confidence origin country. A "high" country is reliable
+        enough to act on by itself, a "medium" one suits a review step, and a
+        "low" one should only be used together with other signals. Returned for
+        browser (JavaScript agent) events only, never for iOS or Android.
+        Omitted when `vpn_origin_country` is "unknown". This field is being
+        rolled out gradually and is not yet returned for every workspace.
     HighActivity:
       type: boolean
       description: Flag indicating if the request came from a high-activity visitor.
@@ -4015,6 +4044,10 @@ components:
             - android
             - ios
             - browser
+        vpn_origin_country_confidence:
+          $ref: '#/components/schemas/VpnOriginCountryConfidence'
+          x-platforms:
+            - browser
         vpn_methods:
           $ref: '#/components/schemas/VpnMethods'
           x-platforms:
@@ -4399,6 +4432,7 @@ components:
         - running
         - completed
         - failed
+        - expired
       description: >
         The status of the submission being processed:
 
@@ -4412,6 +4446,9 @@ components:
 
         * `failed` - Could not be processed at all (e.g. the upload wasn't a
         valid CSV).
+
+        * `expired` - No file was uploaded before the upload URL expired.
+        Nothing was processed; request a new upload URL to try again.
       examples:
         - completed
     LabelSubmission:
@@ -4477,12 +4514,12 @@ components:
             Total number of events that had their labels applied. Always present
             on `GET /label-submissions/{source_id}`, which reports the count
             from the batches processed so far while `status` is still `queued`
-            or `running`, and the final count once it is `completed` or
-            `failed`. Omitted by `GET /label-submissions` for a submission whose
-            `status` is still `queued` or `running`, because a list response
-            does not compute in-progress counts. Absent means "not known yet",
-            never "no events applied" — fetch the submission by `source_id` to
-            get it.
+            or `running`, and the final count once it is `completed`, `failed`
+            or `expired`. Omitted by `GET /label-submissions` for a submission
+            whose `status` is still `queued` or `running`, because a list
+            response does not compute in-progress counts. Absent means "not
+            known yet", never "no events applied" — fetch the submission by
+            `source_id` to get it.
           examples:
             - 10
         total_unchanged:
@@ -4492,12 +4529,12 @@ components:
             Total number of events that had their labels unchanged. Always
             present on `GET /label-submissions/{source_id}`, which reports the
             count from the batches processed so far while `status` is still
-            `queued` or `running`, and the final count once it is `completed` or
-            `failed`. Omitted by `GET /label-submissions` for a submission whose
-            `status` is still `queued` or `running`, because a list response
-            does not compute in-progress counts. Absent means "not known yet",
-            never "no events unchanged" — fetch the submission by `source_id` to
-            get it.
+            `queued` or `running`, and the final count once it is `completed`,
+            `failed` or `expired`. Omitted by `GET /label-submissions` for a
+            submission whose `status` is still `queued` or `running`, because a
+            list response does not compute in-progress counts. Absent means "not
+            known yet", never "no events unchanged" — fetch the submission by
+            `source_id` to get it.
           examples:
             - 5
         total_rejected:
@@ -4507,12 +4544,12 @@ components:
             Total number of events that had their labels rejected. Always
             present on `GET /label-submissions/{source_id}`, which reports the
             count from the batches processed so far while `status` is still
-            `queued` or `running`, and the final count once it is `completed` or
-            `failed`. Omitted by `GET /label-submissions` for a submission whose
-            `status` is still `queued` or `running`, because a list response
-            does not compute in-progress counts. Absent means "not known yet",
-            never "no events rejected" — fetch the submission by `source_id` to
-            get it.
+            `queued` or `running`, and the final count once it is `completed`,
+            `failed` or `expired`. Omitted by `GET /label-submissions` for a
+            submission whose `status` is still `queued` or `running`, because a
+            list response does not compute in-progress counts. Absent means "not
+            known yet", never "no events rejected" — fetch the submission by
+            `source_id` to get it.
           examples:
             - 0
         total_unprocessable:
@@ -4541,9 +4578,9 @@ components:
             tied to a single event are in `submission_errors` instead. Only
             returned by `GET /label-submissions/{source_id}`, which reports the
             errors recorded so far while `status` is still `queued` or
-            `running`, and the full set once it is `completed` or `failed`. `GET
-            /label-submissions` never includes this field. Omitted when no event
-            has an error.
+            `running`, and the full set once it is `completed`, `failed` or
+            `expired`. `GET /label-submissions` never includes this field.
+            Omitted when no event has an error.
           required: []
           additionalProperties:
             type: array

@@ -184,8 +184,8 @@ Get a label submission
 Gets the status of an async label submission, made through `POST /labels/bulk`, `POST /labels/upload` or the
 Dashboard. Submission details are retained for 30 days.
 
-Poll until `status` is `completed` or `failed`. While the submission is `queued` or `running`, the totals and
-`errors` reflect the batches processed so far.
+Poll until `status` is `completed`, `failed` or `expired`. While the submission is `queued` or `running`, the
+totals and `errors` reflect the batches processed so far.
 
 `errors` maps an event ID to the problems found with that event. Problems not tied to a single event, such as an
 invalid file header or a row whose event ID couldn't be read, are listed in `submission_errors`. At most 25
