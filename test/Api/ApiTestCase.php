@@ -15,6 +15,7 @@ use Fingerprint\ServerSdk\Model\IdentificationConfidence;
 use Fingerprint\ServerSdk\Model\IncrementalIdentificationStatus;
 use Fingerprint\ServerSdk\Model\SDK;
 use Fingerprint\ServerSdk\Model\SupplementaryIDHighRecall;
+use Fingerprint\ServerSdk\Model\VpnOriginCountryConfidence;
 use Fingerprint\ServerSdk\Test\MockHelper;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -181,6 +182,8 @@ abstract class ApiTestCase extends TestCase
         $this->assertEquals($actualIpBlocklist->tor_node, $ipBlocklist->getTorNode());
 
         $this->assertFalse($event->getVpn());
+        $this->assertEquals('DE', $event->getVpnOriginCountry());
+        $this->assertSame(VpnOriginCountryConfidence::HIGH, $event->getVpnOriginCountryConfidence());
         /* @noinspection SpellCheckingInspection */
         $this->assertEquals('Hlavni mesto Praha', $event->getIpInfo()->getV4()->getGeolocation()->getSubdivisions()[0]->getName());
         $this->assertFalse($event->getJailbroken());
