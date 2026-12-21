@@ -26,6 +26,9 @@ Error code:
 * `ruleset_not_found` - The specified ruleset was not found. It never existed or it has been deleted.
 * `label_submission_not_found` - The specified label submission was not found. It never existed, or it is
   older than the 30 days submissions are retained for.
+* `label_submission_rejected` - The label submission is well-formed, but it contains events that can't be
+  labeled, so it was rejected in full: nothing was stored or queued. See `label_submission_errors` for the
+  reasons for each event.
 
 
 ## Values
@@ -51,5 +54,6 @@ PAYLOAD_TOO_LARGE | 'payload_too_large' |  |
 SERVICE_UNAVAILABLE | 'service_unavailable' |  |
 RULESET_NOT_FOUND | 'ruleset_not_found' |  |
 LABEL_SUBMISSION_NOT_FOUND | 'label_submission_not_found' |  |
+LABEL_SUBMISSION_REJECTED | 'label_submission_rejected' |  |
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

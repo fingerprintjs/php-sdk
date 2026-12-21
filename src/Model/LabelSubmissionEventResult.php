@@ -67,7 +67,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => 'string',
         'event_id' => 'string',
         'status' => '\Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome',
-        'errors' => '\Fingerprint\ServerSdk\Model\LabelSubmissionError[]',
     ];
 
     /**
@@ -84,7 +83,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => null,
         'event_id' => null,
         'status' => null,
-        'errors' => null,
     ];
 
     /**
@@ -97,7 +95,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => false,
         'event_id' => false,
         'status' => false,
-        'errors' => false,
     ];
 
     /**
@@ -118,7 +115,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => 'source_type',
         'event_id' => 'event_id',
         'status' => 'status',
-        'errors' => 'errors',
     ];
 
     /**
@@ -131,7 +127,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => 'setSourceType',
         'event_id' => 'setEventId',
         'status' => 'setStatus',
-        'errors' => 'setErrors',
     ];
 
     /**
@@ -144,7 +139,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         'source_type' => 'getSourceType',
         'event_id' => 'getEventId',
         'status' => 'getStatus',
-        'errors' => 'getErrors',
     ];
 
     /**
@@ -166,7 +160,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
         $this->setIfExists('source_type', $data ?? [], null);
         $this->setIfExists('event_id', $data ?? [], null);
         $this->setIfExists('status', $data ?? [], null);
-        $this->setIfExists('errors', $data ?? [], null);
     }
 
     /**
@@ -373,29 +366,6 @@ class LabelSubmissionEventResult implements ModelInterface, \ArrayAccess, \JsonS
     public function setStatus(LabelSubmissionEventOutcome|string $status): self
     {
         $this->container['status'] = $status;
-
-        return $this;
-    }
-
-    /**
-     * Gets errors.
-     *
-     * @return LabelSubmissionError[]|null
-     */
-    public function getErrors(): ?array
-    {
-        return $this->container['errors'];
-    }
-
-    /**
-     * Sets errors.
-     *
-     * @param LabelSubmissionError[] $errors The reasons the labels were rejected. Omitted unless `status` is `rejected`.
-     *
-     */
-    public function setErrors(array $errors): self
-    {
-        $this->container['errors'] = $errors;
 
         return $this;
     }

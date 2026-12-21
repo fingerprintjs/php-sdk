@@ -1,12 +1,15 @@
 {
+  "error": {
+    "code": "label_submission_rejected",
+    "message": "the event can't be labeled, nothing was stored"
+  },
   "source_id": "1786370416667.4gsLK5",
-  "source_type": "server_api",
-  "event_id": "1735401600000.AbCdEf",
-  "status": "rejected",
-  "errors": [
-    {
-      "code": "event_too_old",
-      "message": "event is older than 30 days"
-    }
-  ]
+  "label_submission_errors": {
+    "1735401600000.AbCdEf": [
+      {
+        "code": "event_too_old",
+        "message": "event is older than 30 days"
+      }
+    ]
+  }
 }

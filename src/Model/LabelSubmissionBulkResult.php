@@ -358,7 +358,7 @@ class LabelSubmissionBulkResult implements ModelInterface, \ArrayAccess, \JsonSe
     /**
      * Sets errors.
      *
-     * @param array<string,LabelSubmissionError[]> $errors Map of Event IDs to the reasons they were rejected. Omitted when `status` is `queued`.
+     * @param array<string,LabelSubmissionError[]> $errors map of event IDs to the reasons they were rejected
      *
      */
     public function setErrors(array $errors): self

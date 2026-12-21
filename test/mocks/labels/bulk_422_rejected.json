@@ -1,8 +1,10 @@
 {
+  "error": {
+    "code": "label_submission_rejected",
+    "message": "the batch contains events that can't be labeled, nothing was queued"
+  },
   "source_id": "1786370416667.4gsLK5",
-  "source_type": "server_api",
-  "status": "rejected",
-  "errors": {
+  "label_submission_errors": {
     "1735401600000.AbCdEf": [
       {
         "code": "event_too_old",

@@ -32,11 +32,10 @@ namespace Fingerprint\ServerSdk\Model;
 /**
  * The status of the submission:
  * `queued` - Passed structural and semantic validation and has been queued for asynchronous processing.
- * `rejected` - Failed validation. Nothing in the submission was queued or processed. See `errors`.
  *
  * @category Enum
  *
- * @description The status of the submission: * &#x60;queued&#x60; - Passed structural and semantic validation and has been queued for asynchronous processing. * &#x60;rejected&#x60; - Failed validation. Nothing in the submission was queued or processed. See &#x60;errors&#x60;.
+ * @description The status of the submission: * &#x60;queued&#x60; - Passed structural and semantic validation and has been queued for asynchronous processing.
  *
  * @author   Fingerprint
  *
@@ -48,5 +47,4 @@ namespace Fingerprint\ServerSdk\Model;
 enum LabelSubmissionBulkOutcome: string
 {
     case QUEUED = 'queued';
-    case REJECTED = 'rejected';
 }

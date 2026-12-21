@@ -30,14 +30,13 @@
 namespace Fingerprint\ServerSdk\Model;
 
 /**
- * The result of labelling the event:
- * `applied` - The labels were stored, changing the event's labelled state.
- * `unchanged` - The event's labelled state already matched every submitted label, nothing was changed.
- * `rejected` - The labels could not be stored, and the event's labelled state is unchanged. See `errors`.
+ * The result of labeling the event:
+ * `applied` - The labels were stored, changing the event's labeled state.
+ * `unchanged` - The event's labeled state already matched every submitted label, nothing was changed.
  *
  * @category Enum
  *
- * @description The result of labelling the event: * &#x60;applied&#x60; - The labels were stored, changing the event&#39;s labelled state. * &#x60;unchanged&#x60; - The event&#39;s labelled state already matched every submitted label, nothing was changed. * &#x60;rejected&#x60; - The labels could not be stored, and the event&#39;s labelled state is unchanged. See &#x60;errors&#x60;.
+ * @description The result of labeling the event: * &#x60;applied&#x60; - The labels were stored, changing the event&#39;s labeled state. * &#x60;unchanged&#x60; - The event&#39;s labeled state already matched every submitted label, nothing was changed.
  *
  * @author   Fingerprint
  *
@@ -50,5 +49,4 @@ enum LabelSubmissionEventOutcome: string
 {
     case APPLIED = 'applied';
     case UNCHANGED = 'unchanged';
-    case REJECTED = 'rejected';
 }

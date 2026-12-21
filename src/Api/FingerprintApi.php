@@ -3374,7 +3374,7 @@ class FingerprintApi
                 case 422:
                     $data = ObjectSerializer::deserialize(
                         $content,
-                        '\Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult'
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError'
                     );
                     $e->setErrorDetails($data);
 
@@ -3464,7 +3464,7 @@ class FingerprintApi
                 case 422:
                     $data = ObjectSerializer::deserialize(
                         $content,
-                        '\Fingerprint\ServerSdk\Model\LabelSubmissionEventResult'
+                        '\Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError'
                     );
                     $e->setErrorDetails($data);
 

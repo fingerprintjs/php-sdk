@@ -320,6 +320,7 @@ Class | Method | HTTP request | Description
  - [LabelSubmissionEventRequest](docs/Model/LabelSubmissionEventRequest.md)
  - [LabelSubmissionEventResult](docs/Model/LabelSubmissionEventResult.md)
  - [LabelSubmissionLabel](docs/Model/LabelSubmissionLabel.md)
+ - [LabelSubmissionRejectedError](docs/Model/LabelSubmissionRejectedError.md)
  - [LabelSubmissionSearch](docs/Model/LabelSubmissionSearch.md)
  - [LabelSubmissionStatus](docs/Model/LabelSubmissionStatus.md)
  - [LabelSubmissionUploadDestination](docs/Model/LabelSubmissionUploadDestination.md)
