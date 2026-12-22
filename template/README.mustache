@@ -160,55 +160,6 @@ try {
 
 > ⚠️ If you are interested in using `deleteVisitorData` API, please [contact our support team]({{organizationUrl}}/support/) to enable it for you. Otherwise, you will receive a 403.
 
-## Fraud Labels
-
-Use `submitEventFraudLabels` to apply or remove Fraud Labels on a single event. The event must be no more than 30 days old.
-
-```php
-<?php
-
-require_once(__DIR__ . '/vendor/autoload.php');
-
-use Fingerprint\ServerSdk\Api\FingerprintApi;
-use Fingerprint\ServerSdk\ApiException;
-use Fingerprint\ServerSdk\Configuration;
-use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
-use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
-use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
-use Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError;
-
-$config = new Configuration("Fingerprint Secret API Key", Configuration::REGION_GLOBAL);
-$client = new FingerprintApi($config);
-
-$body = new LabelSubmissionEventRequest([
-    'event_id' => '<event_id>',
-    'labels' => [
-        new LabelSubmissionLabel(['label' => 'payment_fraud', 'state' => true]),
-        new LabelSubmissionLabel(['label' => 'non_fraud', 'state' => false]),
-    ],
-]);
-
-try {
-    $result = $client->submitEventFraudLabels($body);
-    // APPLIED if the labels were stored, UNCHANGED if the event already had them
-    if ($result->getStatus() === LabelSubmissionEventOutcome::APPLIED) {
-        echo 'Labels applied, submission ', $result->getSourceId(), PHP_EOL;
-    }
-} catch (ApiException $e) {
-    // 422: nothing was stored, the reasons are keyed by event ID
-    if ($e->getCode() === 422 && $e->getErrorDetails() instanceof LabelSubmissionRejectedError) {
-        foreach ($e->getErrorDetails()->getLabelSubmissionErrors() ?? [] as $eventId => $errors) {
-            foreach ($errors as $error) {
-                echo $eventId, ': ', $error->getCode(), ': ', $error->getMessage(), PHP_EOL;
-            }
-        }
-    }
-    echo 'Exception when calling FingerprintApi->submitEventFraudLabels: ', $e->getMessage(), PHP_EOL;
-}
-```
-
-To label many events at once, use `submitBulkFraudLabels` or upload a CSV file with `startFraudLabelsUpload`. Both are processed asynchronously; track their progress with `getLabelSubmission`, or list past submissions with `listLabelSubmissions`. See [docs/Api/FingerprintApi.md](docs/Api/FingerprintApi.md#submitbulkfraudlabels) for examples of each method.
-
 ## Sealed results
 
 This SDK provides utility methods for decoding [sealed results](https://docs.fingerprint.com/docs/sealed-client-results).
@@ -292,6 +243,55 @@ if(!$isValidWebhookSign) {
 }
 
 ```
+
+## Fraud Labels
+
+Use `submitEventFraudLabels` to apply or remove Fraud Labels on a single event. The event must be no more than 30 days old.
+
+```php
+<?php
+
+require_once(__DIR__ . '/vendor/autoload.php');
+
+use Fingerprint\ServerSdk\Api\FingerprintApi;
+use Fingerprint\ServerSdk\ApiException;
+use Fingerprint\ServerSdk\Configuration;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
+use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
+use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
+use Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError;
+
+$config = new Configuration("Fingerprint Secret API Key", Configuration::REGION_GLOBAL);
+$client = new FingerprintApi($config);
+
+$body = new LabelSubmissionEventRequest([
+    'event_id' => '<event_id>',
+    'labels' => [
+        new LabelSubmissionLabel(['label' => 'payment_fraud', 'state' => true]),
+        new LabelSubmissionLabel(['label' => 'non_fraud', 'state' => false]),
+    ],
+]);
+
+try {
+    $result = $client->submitEventFraudLabels($body);
+    // APPLIED if the labels were stored, UNCHANGED if the event already had them
+    if ($result->getStatus() === LabelSubmissionEventOutcome::APPLIED) {
+        echo 'Labels applied, submission ', $result->getSourceId(), PHP_EOL;
+    }
+} catch (ApiException $e) {
+    // 422: nothing was stored, the reasons are keyed by event ID
+    if ($e->getCode() === 422 && $e->getErrorDetails() instanceof LabelSubmissionRejectedError) {
+        foreach ($e->getErrorDetails()->getLabelSubmissionErrors() ?? [] as $eventId => $errors) {
+            foreach ($errors as $error) {
+                echo $eventId, ': ', $error->getCode(), ': ', $error->getMessage(), PHP_EOL;
+            }
+        }
+    }
+    echo 'Exception when calling FingerprintApi->submitEventFraudLabels: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+To label many events at once, use `submitBulkFraudLabels` or upload a CSV file with `startFraudLabelsUpload`. Both are processed asynchronously; track their progress with `getLabelSubmission`, or list past submissions with `listLabelSubmissions`. See [docs/Api/FingerprintApi.md](docs/Api/FingerprintApi.md#submitbulkfraudlabels) for examples of each method.
 
 ## Endpoints
 
