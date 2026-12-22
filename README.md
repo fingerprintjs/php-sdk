@@ -90,8 +90,8 @@ use Fingerprint\ServerSdk\Configuration;
 use Fingerprint\ServerSdk\Model\EventUpdate;
 use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
 use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
-use Fingerprint\ServerSdk\Model\LabelSubmissionEventResult;
 use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
+use Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError;
 use GuzzleHttp\Client;
 
 // Create a new Configuration instance with your Fingerprint Server API Key and your Fingerprint Server API Region.
@@ -156,9 +156,12 @@ try {
         echo 'Labels applied', PHP_EOL;
     }
 } catch (ApiException $e) {
-    if ($e->getCode() === 422 && $e->getErrorDetails() instanceof LabelSubmissionEventResult) {
-        foreach ($e->getErrorDetails()->getErrors() ?? [] as $error) {
-            echo $error->getCode(), ': ', $error->getMessage(), PHP_EOL;
+    // 422: nothing was stored, the reasons are keyed by event ID
+    if ($e->getCode() === 422 && $e->getErrorDetails() instanceof LabelSubmissionRejectedError) {
+        foreach ($e->getErrorDetails()->getLabelSubmissionErrors() ?? [] as $eventId => $errors) {
+            foreach ($errors as $error) {
+                echo $eventId, ': ', $error->getCode(), ': ', $error->getMessage(), PHP_EOL;
+            }
         }
     }
     echo 'Exception when calling FingerprintApi->submitEventFraudLabels: ', $e->getMessage(), PHP_EOL;
@@ -320,6 +323,7 @@ Class | Method | HTTP request | Description
  - [LabelSubmissionEventRequest](docs/Model/LabelSubmissionEventRequest.md)
  - [LabelSubmissionEventResult](docs/Model/LabelSubmissionEventResult.md)
  - [LabelSubmissionLabel](docs/Model/LabelSubmissionLabel.md)
+ - [LabelSubmissionRejectedError](docs/Model/LabelSubmissionRejectedError.md)
  - [LabelSubmissionSearch](docs/Model/LabelSubmissionSearch.md)
  - [LabelSubmissionStatus](docs/Model/LabelSubmissionStatus.md)
  - [LabelSubmissionUploadDestination](docs/Model/LabelSubmissionUploadDestination.md)

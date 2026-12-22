@@ -10,6 +10,7 @@ use Fingerprint\ServerSdk\Model\LabelSubmissionBulkOutcome;
 use Fingerprint\ServerSdk\Model\LabelSubmissionBulkRequest;
 use Fingerprint\ServerSdk\Model\LabelSubmissionBulkResult;
 use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
+use Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError;
 use Fingerprint\ServerSdk\Test\MockHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\RequestInterface;
@@ -62,7 +63,7 @@ class LabelsBulkTest extends ApiTestCase
     }
 
     /**
-     * Verifies a 422 response throws an ApiException holding the rejected result, with errors keyed by event ID.
+     * Verifies a 422 response throws an ApiException holding a LabelSubmissionRejectedError, with errors keyed by event ID.
      */
     public function testSubmitBulkFraudLabels422Rejected(): void
     {
@@ -73,13 +74,16 @@ class LabelsBulkTest extends ApiTestCase
             $this->fail('Expected ApiException was not thrown');
         } catch (ApiException $e) {
             $this->assertSame(422, $e->getCode());
-            $this->assertInstanceOf(LabelSubmissionBulkResult::class, $e->getErrorDetails());
+            $this->assertInstanceOf(LabelSubmissionRejectedError::class, $e->getErrorDetails());
 
-            /** @var LabelSubmissionBulkResult $result */
-            $result = $e->getErrorDetails();
-            $this->assertSame(LabelSubmissionBulkOutcome::REJECTED, $result->getStatus());
+            /** @var LabelSubmissionRejectedError $rejected */
+            $rejected = $e->getErrorDetails();
+            $this->assertSame(ErrorCode::LABEL_SUBMISSION_REJECTED, $rejected->getError()->getCode());
+            $this->assertSame("the batch contains events that can't be labeled, nothing was queued", $rejected->getError()->getMessage());
+            /* @noinspection SpellCheckingInspection */
+            $this->assertSame('1786370416667.4gsLK5', $rejected->getSourceId());
 
-            $errors = $result->getErrors();
+            $errors = $rejected->getLabelSubmissionErrors();
             /* @noinspection SpellCheckingInspection */
             $this->assertSame(['1735401600000.AbCdEf', '1786370410000.Zq8RtY'], array_keys($errors));
             /* @noinspection SpellCheckingInspection */

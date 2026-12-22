@@ -628,7 +628,7 @@ Submit a batch of Fraud Labels
 Submits a batch of label updates. Accepts event IDs up to six months old, and a maximum of 1,000 events at a
 time. The submission is processed asynchronously — a `202` response indicates the submitted data passed
 structural and semantic validation (fields are typed correctly, required fields are present, events are not too
-old). A `422` with `status: rejected` means nothing in the submission was queued; see `errors`.
+old). A `422` means nothing in the submission was queued; its `label_submission_errors` says why.
 
 Track the queued submission's progress and per-event results with `GET /label-submissions/{source_id}`, using the
 `source_id` from the `202` response.
@@ -702,7 +702,7 @@ Submit Fraud Labels for an event
 
 Submits labels for a single event, no more than 30 days old. The submission is processed synchronously — a `200`
 response means the labels were stored (`status: applied`), or that the event already had them (`status:
-unchanged`). A `422` with `status: rejected` means the labels were not stored; see `errors`.
+unchanged`). A `422` means the labels were not stored; its `label_submission_errors` says why.
 
 
 ### Example

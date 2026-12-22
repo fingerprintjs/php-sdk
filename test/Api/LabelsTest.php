@@ -9,6 +9,7 @@ use Fingerprint\ServerSdk\Model\LabelSubmissionEventOutcome;
 use Fingerprint\ServerSdk\Model\LabelSubmissionEventRequest;
 use Fingerprint\ServerSdk\Model\LabelSubmissionEventResult;
 use Fingerprint\ServerSdk\Model\LabelSubmissionLabel;
+use Fingerprint\ServerSdk\Model\LabelSubmissionRejectedError;
 use Fingerprint\ServerSdk\Test\MockHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\RequestInterface;
@@ -48,7 +49,6 @@ class LabelsTest extends ApiTestCase
         $this->assertSame('server_api', $result->getSourceType());
         $this->assertSame(self::EVENT_ID, $result->getEventId());
         $this->assertSame(LabelSubmissionEventOutcome::APPLIED, $result->getStatus());
-        $this->assertNull($result->getErrors());
     }
 
     /**
@@ -65,7 +65,7 @@ class LabelsTest extends ApiTestCase
     }
 
     /**
-     * Verifies a 422 response throws an ApiException holding the rejected LabelSubmissionEventResult.
+     * Verifies a 422 response throws an ApiException holding a LabelSubmissionRejectedError, with errors keyed by event ID.
      */
     public function testSubmitEventFraudLabels422Rejected(): void
     {
@@ -76,15 +76,20 @@ class LabelsTest extends ApiTestCase
             $this->fail('Expected ApiException was not thrown');
         } catch (ApiException $e) {
             $this->assertSame(422, $e->getCode());
-            $this->assertInstanceOf(LabelSubmissionEventResult::class, $e->getErrorDetails());
+            $this->assertInstanceOf(LabelSubmissionRejectedError::class, $e->getErrorDetails());
 
-            /** @var LabelSubmissionEventResult $result */
-            $result = $e->getErrorDetails();
-            $this->assertSame(self::EVENT_ID, $result->getEventId());
-            $this->assertSame(LabelSubmissionEventOutcome::REJECTED, $result->getStatus());
-            $this->assertCount(1, $result->getErrors());
-            $this->assertSame('event_too_old', $result->getErrors()[0]->getCode());
-            $this->assertSame('event is older than 30 days', $result->getErrors()[0]->getMessage());
+            /** @var LabelSubmissionRejectedError $rejected */
+            $rejected = $e->getErrorDetails();
+            $this->assertSame(ErrorCode::LABEL_SUBMISSION_REJECTED, $rejected->getError()->getCode());
+            $this->assertSame("the event can't be labeled, nothing was stored", $rejected->getError()->getMessage());
+            /* @noinspection SpellCheckingInspection */
+            $this->assertSame('1786370416667.4gsLK5', $rejected->getSourceId());
+
+            $errors = $rejected->getLabelSubmissionErrors();
+            $this->assertSame([self::EVENT_ID], array_keys($errors));
+            $this->assertCount(1, $errors[self::EVENT_ID]);
+            $this->assertSame('event_too_old', $errors[self::EVENT_ID][0]->getCode());
+            $this->assertSame('event is older than 30 days', $errors[self::EVENT_ID][0]->getMessage());
         }
     }
 

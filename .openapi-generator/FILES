@@ -42,6 +42,7 @@ docs/Model/LabelSubmissionEventOutcome.md
 docs/Model/LabelSubmissionEventRequest.md
 docs/Model/LabelSubmissionEventResult.md
 docs/Model/LabelSubmissionLabel.md
+docs/Model/LabelSubmissionRejectedError.md
 docs/Model/LabelSubmissionSearch.md
 docs/Model/LabelSubmissionStatus.md
 docs/Model/LabelSubmissionUploadDestination.md
@@ -124,6 +125,7 @@ src/Model/LabelSubmissionEventOutcome.php
 src/Model/LabelSubmissionEventRequest.php
 src/Model/LabelSubmissionEventResult.php
 src/Model/LabelSubmissionLabel.php
+src/Model/LabelSubmissionRejectedError.php
 src/Model/LabelSubmissionSearch.php
 src/Model/LabelSubmissionStatus.php
 src/Model/LabelSubmissionUploadDestination.php

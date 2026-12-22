@@ -19,10 +19,9 @@ class LabelSubmissionEventOutcomeTest extends TestCase
     public function testEnumCases(): void
     {
         $cases = LabelSubmissionEventOutcome::cases();
-        $this->assertCount(3, $cases);
+        $this->assertCount(2, $cases);
         $this->assertContains(LabelSubmissionEventOutcome::APPLIED, $cases);
         $this->assertContains(LabelSubmissionEventOutcome::UNCHANGED, $cases);
-        $this->assertContains(LabelSubmissionEventOutcome::REJECTED, $cases);
     }
 
     /**
@@ -32,7 +31,6 @@ class LabelSubmissionEventOutcomeTest extends TestCase
     {
         $this->assertEquals('applied', LabelSubmissionEventOutcome::APPLIED->value);
         $this->assertEquals('unchanged', LabelSubmissionEventOutcome::UNCHANGED->value);
-        $this->assertEquals('rejected', LabelSubmissionEventOutcome::REJECTED->value);
     }
 
     /**
@@ -42,7 +40,6 @@ class LabelSubmissionEventOutcomeTest extends TestCase
     {
         $this->assertSame(LabelSubmissionEventOutcome::APPLIED, LabelSubmissionEventOutcome::from('applied'));
         $this->assertSame(LabelSubmissionEventOutcome::UNCHANGED, LabelSubmissionEventOutcome::from('unchanged'));
-        $this->assertSame(LabelSubmissionEventOutcome::REJECTED, LabelSubmissionEventOutcome::from('rejected'));
     }
 
     /**
@@ -60,6 +57,5 @@ class LabelSubmissionEventOutcomeTest extends TestCase
     {
         $this->assertSame(LabelSubmissionEventOutcome::APPLIED, ObjectSerializer::deserialize('applied', LabelSubmissionEventOutcome::class));
         $this->assertSame(LabelSubmissionEventOutcome::UNCHANGED, ObjectSerializer::deserialize('unchanged', LabelSubmissionEventOutcome::class));
-        $this->assertSame(LabelSubmissionEventOutcome::REJECTED, ObjectSerializer::deserialize('rejected', LabelSubmissionEventOutcome::class));
     }
 }

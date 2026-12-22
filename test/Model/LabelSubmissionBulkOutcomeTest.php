@@ -19,9 +19,8 @@ class LabelSubmissionBulkOutcomeTest extends TestCase
     public function testEnumCases(): void
     {
         $cases = LabelSubmissionBulkOutcome::cases();
-        $this->assertCount(2, $cases);
+        $this->assertCount(1, $cases);
         $this->assertContains(LabelSubmissionBulkOutcome::QUEUED, $cases);
-        $this->assertContains(LabelSubmissionBulkOutcome::REJECTED, $cases);
     }
 
     /**
@@ -30,7 +29,6 @@ class LabelSubmissionBulkOutcomeTest extends TestCase
     public function testEnumBackingValues(): void
     {
         $this->assertEquals('queued', LabelSubmissionBulkOutcome::QUEUED->value);
-        $this->assertEquals('rejected', LabelSubmissionBulkOutcome::REJECTED->value);
     }
 
     /**
@@ -39,7 +37,6 @@ class LabelSubmissionBulkOutcomeTest extends TestCase
     public function testFromValidValue(): void
     {
         $this->assertSame(LabelSubmissionBulkOutcome::QUEUED, LabelSubmissionBulkOutcome::from('queued'));
-        $this->assertSame(LabelSubmissionBulkOutcome::REJECTED, LabelSubmissionBulkOutcome::from('rejected'));
     }
 
     /**
@@ -56,6 +53,5 @@ class LabelSubmissionBulkOutcomeTest extends TestCase
     public function testDeserialization(): void
     {
         $this->assertSame(LabelSubmissionBulkOutcome::QUEUED, ObjectSerializer::deserialize('queued', LabelSubmissionBulkOutcome::class));
-        $this->assertSame(LabelSubmissionBulkOutcome::REJECTED, ObjectSerializer::deserialize('rejected', LabelSubmissionBulkOutcome::class));
     }
 }

@@ -1178,8 +1178,8 @@ paths:
         response means the labels were stored (`status: applied`), or that the
         event already had them (`status:
 
-        unchanged`). A `422` with `status: rejected` means the labels were not
-        stored; see `errors`.
+        unchanged`). A `422` means the labels were not stored; its
+        `label_submission_errors` says why.
       requestBody:
         required: true
         content:
@@ -1216,17 +1216,17 @@ paths:
         '422':
           description: >
             Unprocessable. The payload is well-formed, but the event can't be
-            labelled (e.g. its `event_id` is too old or
+            labeled (e.g. its `event_id` is too old or
 
             doesn't exist, a label appears more than once, or the requested
             labels conflict with the event's current
 
-            ones). Nothing was stored: `status` is `rejected`, and `errors`
-            describes why.
+            ones). Nothing was stored. The body lists the reasons the event
+            couldn't be labeled.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LabelSubmissionEventResult'
+                $ref: '#/components/schemas/LabelSubmissionRejectedError'
         '429':
           description: Too Many Requests. The request is throttled.
           content:
@@ -1350,8 +1350,8 @@ paths:
         structural and semantic validation (fields are typed correctly, required
         fields are present, events are not too
 
-        old). A `422` with `status: rejected` means nothing in the submission
-        was queued; see `errors`.
+        old). A `422` means nothing in the submission was queued; its
+        `label_submission_errors` says why.
 
 
         Track the queued submission's progress and per-event results with `GET
@@ -1405,17 +1405,16 @@ paths:
         '422':
           description: >
             Unprocessable. The payload is well-formed, but some of its events
-            can't be labelled (e.g. an `event_id`
+            can't be labeled (e.g. an `event_id`
 
             that's too old, or one that appears more than once). Nothing in the
-            submission was queued: `status` is
+            submission was queued. The body describes
 
-            `rejected`, and `errors` describes every event at fault, so they can
-            all be fixed at once.
+            the specific error for each label update.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LabelSubmissionBulkResult'
+                $ref: '#/components/schemas/LabelSubmissionRejectedError'
         '429':
           description: Too Many Requests. The request is throttled.
           content:
@@ -2120,6 +2119,7 @@ components:
         - service_unavailable
         - ruleset_not_found
         - label_submission_not_found
+        - label_submission_rejected
       description: >
         Error code:
 
@@ -2178,6 +2178,10 @@ components:
         * `label_submission_not_found` - The specified label submission was not
         found. It never existed, or it is
           older than the 30 days submissions are retained for.
+        * `label_submission_rejected` - The label submission is well-formed, but
+        it contains events that can't be
+          labeled, so it was rejected in full: nothing was stored or queued. See `label_submission_errors` for the
+          reasons for each event.
     Error:
       type: object
       required:
@@ -4173,45 +4177,16 @@ components:
       enum:
         - applied
         - unchanged
-        - rejected
       description: >
-        The result of labelling the event:
+        The result of labeling the event:
 
-        * `applied` - The labels were stored, changing the event's labelled
+        * `applied` - The labels were stored, changing the event's labeled
         state.
 
-        * `unchanged` - The event's labelled state already matched every
+        * `unchanged` - The event's labeled state already matched every
         submitted label, nothing was changed.
-
-        * `rejected` - The labels could not be stored, and the event's labelled
-        state is unchanged. See `errors`.
       examples:
         - applied
-    LabelSubmissionError:
-      type: object
-      description: >-
-        A stable error code and message describing why labels in a submission
-        could not be applied.
-      required:
-        - code
-        - message
-      properties:
-        code:
-          type: string
-          description: >-
-            A stable, machine-readable code for the problem, such as
-            `invalid_event_id` or `invalid_header`. The operation that returns
-            the error lists the codes it can report. Branch on this rather than
-            on `message`.
-          examples:
-            - invalid_event_id
-        message:
-          type: string
-          description: >-
-            A human-readable explanation of the problem, for logs and display.
-            Its wording can change, so don't parse it.
-          examples:
-            - event id is invalid
     LabelSubmissionEventResult:
       type: object
       description: The result of a synchronous label submission.
@@ -4241,13 +4216,66 @@ components:
             - 1735401600000.AbCdEf
         status:
           $ref: '#/components/schemas/LabelSubmissionEventOutcome'
-        errors:
-          type: array
+    LabelSubmissionError:
+      type: object
+      description: >-
+        A stable error code and message describing why labels in a submission
+        could not be applied.
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
           description: >-
-            The reasons the labels were rejected. Omitted unless `status` is
-            `rejected`.
-          items:
-            $ref: '#/components/schemas/LabelSubmissionError'
+            A stable, machine-readable code for the problem, such as
+            `invalid_event_id` or `invalid_header`. The operation that returns
+            the error lists the codes it can report. Branch on this rather than
+            on `message`.
+          examples:
+            - invalid_event_id
+        message:
+          type: string
+          description: >-
+            A human-readable explanation of the problem, for logs and display.
+            Its wording can change, so don't parse it.
+          examples:
+            - event id is invalid
+    LabelSubmissionErrorsByEvent:
+      type: object
+      description: >-
+        Map of event IDs to the reasons the labels submitted for that event were
+        rejected.
+      required: []
+      additionalProperties:
+        type: array
+        items:
+          $ref: '#/components/schemas/LabelSubmissionError'
+    LabelSubmissionRejectedError:
+      type: object
+      description: >-
+        An `ErrorResponse` for a label submission that was rejected outright,
+        returned with a `422` by `POST /labels` and `POST /labels/bulk`. Nothing
+        in the submission was stored or queued. `error` can be handled like any
+        other `ErrorResponse`; `label_submission_errors` adds the reasons for
+        each event at fault, so they can all be fixed at once.
+      required:
+        - error
+        - source_id
+        - label_submission_errors
+      properties:
+        error:
+          $ref: '#/components/schemas/Error'
+        source_id:
+          type: string
+          description: >-
+            The ID of this submission. Include it when contacting support for
+            help. The submission was not accepted, so `GET
+            /label-submissions/{source_id}` will return a 404.
+          examples:
+            - 1786370416667.4gsLK5
+        label_submission_errors:
+          $ref: '#/components/schemas/LabelSubmissionErrorsByEvent'
     LabelSubmissionUploadRequest:
       type: object
       description: Requests a destination to upload a CSV file of Fraud Labels to.
@@ -4381,15 +4409,11 @@ components:
       type: string
       enum:
         - queued
-        - rejected
       description: >
         The status of the submission:
 
         * `queued` - Passed structural and semantic validation and has been
         queued for asynchronous processing.
-
-        * `rejected` - Failed validation. Nothing in the submission was queued
-        or processed. See `errors`.
       examples:
         - queued
     LabelSubmissionBulkResult:
@@ -4416,15 +4440,8 @@ components:
         status:
           $ref: '#/components/schemas/LabelSubmissionBulkOutcome'
         errors:
-          type: object
-          description: >-
-            Map of Event IDs to the reasons they were rejected. Omitted when
-            `status` is `queued`.
-          required: []
-          additionalProperties:
-            type: array
-            items:
-              $ref: '#/components/schemas/LabelSubmissionError'
+          $ref: '#/components/schemas/LabelSubmissionErrorsByEvent'
+          description: Map of event IDs to the reasons they were rejected.
     LabelSubmissionStatus:
       type: string
       enum:
