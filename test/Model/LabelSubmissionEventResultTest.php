@@ -114,13 +114,4 @@ class LabelSubmissionEventResultTest extends TestCase
         // TODO: implement
         self::markTestIncomplete('Not implemented');
     }
-
-    /**
-     * Test attribute "errors".
-     */
-    public function testPropertyErrors()
-    {
-        // TODO: implement
-        self::markTestIncomplete('Not implemented');
-    }
 }
