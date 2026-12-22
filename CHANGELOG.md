@@ -1,5 +1,12 @@
 # Fingerprint Server PHP SDK
 
+## 7.10.0-beta.1
+
+### Minor Changes
+
+- **events**: Add `ruleset_updated_at` to `EventRuleAction` ([3dc39cd](https://github.com/fingerprintjs/php-sdk/commit/3dc39cd17e90d134f4c550303bd78323620abd3e))
+- **events**: Add `vpn_origin_country_confidence` to `Event` (browser events only) ([3dc39cd](https://github.com/fingerprintjs/php-sdk/commit/3dc39cd17e90d134f4c550303bd78323620abd3e))
+
 ## 7.10.0-beta.0
 
 ### Minor Changes

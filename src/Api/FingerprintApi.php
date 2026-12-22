@@ -90,7 +90,7 @@ class FingerprintApi
     /**
      * @var string integration information
      */
-    protected string $integration_info = 'fingerprint-pro-server-php-sdk/7.10.0-beta.0';
+    protected string $integration_info = 'fingerprint-pro-server-php-sdk/7.10.0-beta.1';
 
     /**
      * @param Configuration        $config API client configuration
