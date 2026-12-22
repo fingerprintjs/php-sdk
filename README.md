@@ -284,7 +284,7 @@ try {
 To label many events at once, use `submitBulkFraudLabels` or upload a CSV file with `startFraudLabelsUpload`. Both are processed asynchronously; track their progress with `getLabelSubmission`, or list past submissions with `listLabelSubmissions`. See [docs/Api/FingerprintApi.md](docs/Api/FingerprintApi.md#submitbulkfraudlabels) for examples of each method.
 
 > [!WARNING]
-> If you are interested in using the Fraud Labels API, please [contact our support team](https://fingerprint.com/support/) to enable it for you. Otherwise, you will receive a 403 with the `feature_not_enabled` error code.
+> The Fraud Labels API is exclusively supported for customers on the Enterprise Plan. If you do not have this feature enabled on your subscription, a 403 with the `feature_not_enabled` error code is returned.
 
 ## Endpoints
 
