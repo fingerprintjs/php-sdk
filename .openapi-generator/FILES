@@ -171,4 +171,3 @@ src/Sealed/Sealed.php
 src/Sealed/UnsealAggregateException.php
 src/Sealed/UnsealException.php
 src/Webhook/WebhookVerifier.php
-test/Model/LabelSubmissionRejectedErrorTest.php
