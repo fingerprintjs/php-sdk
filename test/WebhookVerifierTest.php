@@ -56,7 +56,7 @@ class WebhookVerifierTest extends TestCase
     }
 
     /**
-     * Verifies that an empty secret never matches.
+     * Verifies that an empty secret never matches, even for a signature computed with an empty secret.
      */
     public function testWithEmptySecret(): void
     {
@@ -64,6 +64,12 @@ class WebhookVerifierTest extends TestCase
         $validHeader = 'v1=1b2c16b75bd2a870c114153ccda5bcfca63314bc722fa160d690de133ccbb9db';
         $result = WebhookVerifier::isValidWebhookSignature($validHeader, $this->data, '');
         $this->assertFalse($result, 'With empty secret');
+
+        // HMAC-SHA256("data", "")
+        /** @noinspection SpellCheckingInspection */
+        $emptySecretHeader = 'v1=e528c4d99e6177f5841f712a143b90843299a4aa181a06501422d9ca862bd2a5';
+        $result = WebhookVerifier::isValidWebhookSignature($emptySecretHeader, $this->data, '');
+        $this->assertFalse($result, 'With signature computed using empty secret');
     }
 
     /**

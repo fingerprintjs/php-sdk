@@ -16,6 +16,10 @@ final class WebhookVerifier
      */
     public static function isValidWebhookSignature(string $header, string $data, string $secret): bool
     {
+        if ('' === $secret) {
+            return false;
+        }
+
         $signatures = explode(',', $header);
         foreach ($signatures as $signature) {
             $parts = explode('=', $signature);
